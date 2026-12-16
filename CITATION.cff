@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use AnViF or its interactive demonstration in your research, please cite the paper below."
+type: software
+title: "AnViF: Shared Anatomy and Dynamic Visibility Factorization for Label-Free Vessel Segmentation in Cerebral Digital Subtraction Angiography"
+authors:
+  - name: "AnViF Authors"
+repository-code: "https://github.com/jayzq666666-oss/AnViF"
+url: "https://jayzq666666-oss.github.io/AnViF/"
+license: MIT
+keywords:
+  - cerebral digital subtraction angiography
+  - vessel segmentation
+  - label-free medical image analysis
+  - physics-guided deep image prior
+  - spatiotemporal factorization
+  - bolus transit timing
