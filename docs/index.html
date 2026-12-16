@@ -3,265 +3,849 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<title>AnViF · Framewise Opacity Viewer</title>
+<meta name="theme-color" content="#060a10">
+<title>AnViF · Shared Anatomy &amp; Dynamic Visibility Factorization</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 @font-face{font-family:Lato;src:url("assets/lato-400.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Lato;src:url("assets/lato-700.woff2") format("woff2");font-weight:700;font-display:swap}
-:root{--ink:#202831;--muted:#67727e;--blue:#426f99;--line:#dbe0e5;--paper:#fff;--light:#f5f7f9}
+:root{
+  --bg-obsidian:#060a10;
+  --bg-console:#0b111b;
+  --bg-panel:#0f1825;
+  --bg-panel-hi:#152233;
+  --line-dark:rgba(148,180,214,.16);
+  --line-dark-hi:rgba(56,226,208,.42);
+  --ink-dark:#eef4fb;
+  --muted-dark:#8fa3b8;
+  --dim-dark:#63778d;
+  --cyan:#38e2d0;
+  --cyan-soft:rgba(56,226,208,.13);
+  --ice:#4b9bff;
+  --amber:#f5be5b;
+  --coral:#ff6e6b;
+  --ivory:#f5f7fa;
+  --paper:#ffffff;
+  --ink-light:#131c27;
+  --muted-light:#556476;
+  --line-light:#dde3ea;
+  --blue-editorial:#1e5f8a;
+  --teal-editorial:#15746e;
+  --sans:'Plus Jakarta Sans',Lato,-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Microsoft YaHei UI',sans-serif;
+  --serif:'Newsreader',Georgia,'Source Han Serif SC','Songti SC',serif;
+  --mono:'JetBrains Mono',Consolas,'Liberation Mono',monospace;
+}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 Lato,-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif}
-main{max-width:1240px;margin:auto;padding:0 36px}
-a{color:var(--blue);text-decoration:none}
-a:hover{color:#c47717}
+html{scroll-behavior:smooth;background:var(--bg-obsidian)}
+body{margin:0;font:15px/1.62 var(--sans);color:var(--ink-dark);background:var(--bg-obsidian);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
 button,input,select{font:inherit}
 button,select{cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
-button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #426f99;outline-offset:4px}
-nav{height:79px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}
-.nav-links{display:flex;align-items:center;gap:24px;font-size:13px}
-.wordmark{color:var(--ink);font-size:22px;font-weight:700;letter-spacing:-.6px;white-space:nowrap}
-.wordmark span{color:var(--muted);font-size:11px;letter-spacing:2px;margin-left:8px;font-weight:400}
-.lang-switch{display:inline-flex;background:#e8edf2;padding:2px;border-radius:5px;gap:2px}
-.lang-switch button{border:0;background:transparent;color:#4e5a66;min-height:26px;padding:3px 9px;font-size:11px;border-radius:3px}
-.lang-switch button[aria-pressed=true]{background:#fff;color:var(--blue);font-weight:700;box-shadow:0 1px 2px rgba(32,40,49,.08)}
-header{text-align:center;padding:35px 0 25px}
-.eyebrow{font-size:10px;letter-spacing:2.3px;color:var(--blue);font-weight:700;margin:0 0 15px}
-h1{font-size:clamp(28px,3.2vw,39px);line-height:1.32;letter-spacing:-1px;font-weight:500;margin:0 0 16px}
-.lead{font-size:15px;margin:0;color:#4e5a66}
-.provenance{font-size:11px;color:var(--muted);margin:12px 0 0;letter-spacing:.25px}
-.journal-goal{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;padding:15px 0;border-block:1px solid var(--line)}
-.journal-goal p{margin:0;font-size:13px;color:#4e5a66}
-.goal-links{display:flex;gap:18px;font-size:13px;white-space:nowrap}
-.transport{margin-top:0;padding:20px 24px 13px;background:var(--light);border:1px solid #e2e7eb;border-radius:7px}
-.control-row{display:flex;align-items:center;gap:16px;row-gap:10px;flex-wrap:wrap}
-.buttons{display:flex;gap:6px}
-button{border:1px solid #d1d9e1;background:#fff;color:#354453;border-radius:4px;padding:6px 11px;font-size:12px;min-height:34px;transition:border-color .15s,color .15s}
-button:hover{border-color:var(--blue);color:var(--blue)}
-button.primary{background:var(--blue);color:#fff;border-color:var(--blue);min-width:89px}
-button.primary:hover{background:#355b7e;color:#fff}
-output{font-size:12px;font-variant-numeric:tabular-nums;color:#485968;min-width:60px}
-.control-row label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
-select{background:#fff;border:1px solid #d1d9e1;border-radius:4px;padding:6px 8px;color:var(--ink);font-size:11px}
-#reset{margin-left:auto;font-size:11px}
-.timeline-label{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:16px}
-.timeline-label span{font-size:10px;color:#8b949e}
-#frameRange{width:100%;display:block;margin:9px 0 2px;height:16px;accent-color:var(--blue)}
-.ticks{display:flex;justify-content:space-between;font-size:9px;color:#8b949e;font-variant-numeric:tabular-nums;padding:0 2px}
-.hint{text-align:center;font-size:10px;color:var(--muted);margin:12px 0 0}
-.hint i{font-style:normal;margin:0 9px;color:#a2abb6}
-.channel-explainer{font-size:11px;color:var(--muted);margin:14px 0 0;text-align:center}
-.channel-explainer strong{color:var(--blue);font-weight:700}
-.channel-explainer span{margin:0 8px}
-.gray-scale{display:inline-block;width:64px;height:7px;margin:0 4px;border:1px solid #a8afb6;background:linear-gradient(90deg,#000,#fff);vertical-align:middle}
-.viewers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-.sequence{margin:20px 0 8px;min-width:0}
-.sequence-heading{display:block;min-height:49px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
-.sequence-heading h2{font-size:18px;font-weight:700;margin:0}
-.sequence-heading small{font-size:10px;font-weight:400;color:var(--muted);margin-left:10px}
-.sequence-heading .offline-tag{font-size:10px;color:#67727e}
-.choose{font:inherit;font-weight:700;color:var(--ink);background:transparent;border:0;padding:0 3px 0 0;max-width:100%}
-.case-heading{display:flex;justify-content:space-between;align-items:center;padding:10px 0;gap:5px}
-.case-heading h3{font-size:13px;font-weight:400;margin:0}
-.case-heading .dice{color:var(--blue);font-size:11px}
-.case-heading .dice strong{font-size:20px;font-weight:700;margin-left:4px}
-.stage{position:relative;background:#070809;border:1px solid #bcc5cf;border-radius:9px;overflow:hidden;aspect-ratio:1;container-type:size;display:grid;place-items:center;touch-action:auto}
-.stage[data-mode=curtain]{touch-action:none}
-.stage canvas{display:block;width:min(100cqw,calc(100cqh * var(--ratio,1)));height:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:default}
-.stage[data-mode=curtain] canvas{cursor:ns-resize}
-.stage:fullscreen{width:100vw;height:100vh;border:0;border-radius:0}
-.stage .side{position:absolute;top:14px;background:rgba(15,19,24,.72);padding:4px 9px;color:#fff;border-radius:3px;font-size:10px;pointer-events:none}
-.side.left{left:12px}
-.stage .frame-badge{position:absolute;bottom:13px;left:12px;font-size:10px;letter-spacing:1px;color:#fff;background:#1b242bc9;padding:3px 7px;border-radius:3px;pointer-events:none}
-.full{position:absolute;right:10px;bottom:9px;color:#fff;background:#182029ad;min-height:25px;border:0;font-size:11px;padding:3px 8px}
-.full:hover{background:var(--blue);color:#fff}
-.split-control{display:flex;align-items:center;gap:10px;margin:9px 0 6px;font-size:10px;color:var(--muted)}
-.split-control input{flex:1;width:0;accent-color:var(--blue)}
-.case-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:10px;color:var(--muted);gap:8px;margin-bottom:3px}
-.download{font-size:11px;color:var(--blue);padding:0;min-height:28px;border:0;background:transparent}
-.download:hover{color:#c47717}
-.stats{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
-.spark{width:65px;height:20px;margin-left:auto}
-.area{font-variant-numeric:tabular-nums}
-.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin-top:7px}
-.strip button{min-width:0;border:1px solid var(--line);padding:1px;background:var(--light);position:relative;overflow:hidden;min-height:auto}
-.strip button[aria-pressed=true]{border:2px solid var(--blue);padding:0}
-.strip img{display:block;width:100%;height:34px;object-fit:contain}
-.strip small{position:absolute;bottom:0;left:0;color:var(--ink);background:#fffe;font-size:8px;padding:0 2px}
-.evidence{border-top:1px solid var(--line);margin-top:52px;padding:34px 0 40px}
-.section-heading .eyebrow{margin-bottom:8px}
-.section-heading h2{font-weight:500;font-size:25px;margin:0 0 7px}
-.section-heading p:last-child{font-size:12px;color:var(--muted);margin:0 0 22px}
-.table-wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:12px;text-align:left;font-variant-numeric:tabular-nums}
-caption{text-align:left;font-size:11px;color:var(--muted);padding-bottom:10px}
-th{font-weight:400;color:var(--muted);font-size:10px;border-top:2px solid #354453;border-bottom:1px solid var(--line);padding:12px 14px}
-td{padding:14px;border-bottom:1px solid var(--line)}
-.evidence td:nth-child(2){color:var(--muted);font-weight:400}
-.evidence td:nth-child(3){color:var(--ink);font-weight:400}
-.evidence td:last-child{color:var(--blue);font-weight:700}
-.notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;margin-top:25px}
-.notes p{font-size:11px;color:var(--muted);margin:0;line-height:1.9}
-.notes strong{display:block;color:var(--ink);font-size:11px;font-weight:700;margin-bottom:6px}
-footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
-.error{color:#a53521!important}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media(min-width:1600px){main{max-width:1320px}header{padding-top:46px}}
-@media(max-width:720px){
-  main{padding:0 16px}
-  nav{height:66px}
-  .nav-links{gap:12px;font-size:11px}
-  .wordmark{font-size:19px}
-  .wordmark span{font-size:9px;letter-spacing:1px}
-  header{padding:28px 0 22px}
-  h1{font-size:28px}
-  .lead{font-size:12px;line-height:1.7}
-  .provenance{font-size:9px}
-  .viewers{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .sequence-heading{min-height:46px;padding-bottom:5px}
-  .sequence-heading h2{font-size:12px;white-space:nowrap}
-  .sequence-heading small{display:block;margin-left:0;font-size:8px}
-  .sequence-heading .offline-tag{display:none}
-  .sequence-heading .choose{font-size:13px}
-  .case-heading{align-items:start;flex-direction:column;gap:2px;padding-top:4px}
-  .case-heading h3{font-size:10px}
-  .case-heading .dice{font-size:8px}
-  .case-heading .dice strong{font-size:16px}
-  .stage .side{font-size:7px;top:7px;padding:2px 4px}
-  .stage .side.left{left:5px}
-  .stage .frame-badge{font-size:7px;bottom:7px;left:5px;letter-spacing:0}
-  .full{font-size:9px;right:4px;bottom:4px}
-  .split-control{font-size:8px;gap:4px}
-  .split-control input{min-width:0}
-  .case-foot{font-size:8px}
-  .download{font-size:10px}
-  .stats{font-size:9px;flex-wrap:wrap}
-  .spark{width:38px}
-  .strip{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .strip img{height:24px}
-  .transport{padding:15px}
-  .control-row{gap:10px}
-  #reset{margin-left:0}
-  .timeline-label span{display:none}
-  .hint{line-height:1.9}
-  .hint i{margin:0 4px}
-  .channel-explainer{font-size:10px;text-align:left}
-  .channel-explainer span{margin:0 4px}
-  .notes{grid-template-columns:1fr;gap:18px}
-  .evidence{margin-top:34px}
-  footer{flex-direction:column;gap:10px}
-  th,td{padding:10px 7px}
-  .eyebrow{font-size:9px;letter-spacing:1.8px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 32px}
+
+/* Top Sticky Navigation */
+.topbar{position:sticky;top:0;z-index:80;background:rgba(6,10,16,.84);backdrop-filter:blur(14px);border-bottom:1px solid var(--line-dark)}
+.topbar-inner{max-width:1320px;margin:0 auto;padding:0 32px;height:66px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.5px;color:#fff;white-space:nowrap}
+.brand-dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.brand-sub{font:600 10px/1 var(--mono);letter-spacing:1.6px;color:var(--cyan);padding:4px 7px;border-radius:4px;background:var(--cyan-soft);border:1px solid rgba(56,226,208,.26)}
+.nav-links{display:flex;align-items:center;gap:22px;font-size:13px;color:var(--muted-dark)}
+.nav-links a{transition:color .16s}
+.nav-links a:hover{color:#fff}
+.nav-pill{padding:5px 11px;border-radius:999px;border:1px solid rgba(148,180,214,.24);color:var(--ink-dark)!important;background:rgba(21,34,51,.55);font-weight:500}
+.nav-pill:hover{border-color:var(--cyan);background:var(--cyan-soft);color:var(--cyan)!important}
+.lang-switch{display:inline-flex;background:#101926;border:1px solid var(--line-dark);padding:2px;border-radius:6px;gap:2px}
+.lang-switch button{border:0;background:transparent;color:var(--muted-dark);padding:4px 10px;font-size:11px;font-weight:600;border-radius:4px;transition:all .15s}
+.lang-switch button[aria-pressed=true]{background:var(--cyan);color:#041517;box-shadow:0 1px 6px rgba(56,226,208,.35)}
+
+/* Dark Zone Atmosphere */
+.dark-zone{
+  position:relative;
+  background:
+    radial-gradient(920px 420px at 50% -40px,rgba(56,226,208,.11),transparent 70%),
+    radial-gradient(680px 380px at 88% 180px,rgba(75,155,255,.09),transparent 72%),
+    linear-gradient(180deg,#060a10 0%,#080e17 55%,#0b121d 100%);
+  padding-bottom:68px;
 }
+.dark-zone::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(148,180,214,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(148,180,214,.03) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.35) 55%,transparent 100%);
+}
+
+/* Hero Section */
+.hero{position:relative;padding:52px 0 34px;text-align:center}
+.eyebrow-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 13px;border-radius:999px;background:rgba(16,28,42,.85);border:1px solid rgba(56,226,208,.28);font:600 11px/1.2 var(--mono);letter-spacing:1.4px;color:var(--cyan);text-transform:uppercase;margin-bottom:18px}
+.hero h1{max-width:1020px;margin:0 auto 16px;font-family:var(--serif);font-size:clamp(30px,3.6vw,48px);line-height:1.18;font-weight:500;letter-spacing:-.8px;color:#fff}
+html[lang="zh-CN"] .hero h1{font-family:var(--sans);font-weight:700;font-size:clamp(27px,3.1vw,41px);line-height:1.3;letter-spacing:-.4px}
+.hero-lead{max-width:850px;margin:0 auto 24px;font-size:16px;line-height:1.68;color:#a8bbd0}
+.hero-lead strong{color:#fff;font-weight:600}
+.cta-row{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:34px}
+.btn-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid var(--line-dark);background:rgba(16,25,38,.88);color:var(--ink-dark);transition:all .16s}
+.btn-cta:hover{border-color:rgba(56,226,208,.55);transform:translateY(-1px);color:#fff}
+.btn-cta.primary{background:linear-gradient(135deg,#38e2d0 0%,#24b9c8 100%);color:#04161a;border-color:transparent;box-shadow:0 6px 24px rgba(56,226,208,.22)}
+.btn-cta.primary:hover{filter:brightness(1.06);color:#031215}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;text-align:left}
+.kpi-card{padding:16px 18px;border-radius:11px;background:linear-gradient(180deg,rgba(17,27,41,.86),rgba(11,18,28,.92));border:1px solid var(--line-dark);position:relative;overflow:hidden}
+.kpi-card::after{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),transparent)}
+.kpi-card:nth-child(2)::after{background:linear-gradient(90deg,var(--ice),transparent)}
+.kpi-card:nth-child(3)::after{background:linear-gradient(90deg,#9de9ae,transparent)}
+.kpi-card:nth-child(4)::after{background:linear-gradient(90deg,var(--amber),transparent)}
+.kpi-val{font:700 22px/1.2 var(--mono);color:#fff;letter-spacing:-.5px;margin-bottom:5px}
+.kpi-val span{color:var(--cyan);font-size:14px;font-weight:600;margin-left:4px}
+.kpi-card:nth-child(4) .kpi-val span{color:var(--amber)}
+.kpi-title{font-size:12.5px;font-weight:600;color:#dce7f3;margin-bottom:3px}
+.kpi-desc{font-size:11.5px;line-height:1.48;color:var(--muted-dark)}
+
+/* Section Headers */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:18px}
+.sec-eyebrow{font:600 10.5px/1.2 var(--mono);letter-spacing:1.8px;text-transform:uppercase;color:var(--cyan);margin:0 0 7px}
+.sec-title{font-size:clamp(22px,2.3vw,30px);font-weight:700;letter-spacing:-.5px;margin:0;color:#fff}
+.sec-sub{font-size:13.5px;color:var(--muted-dark);margin:5px 0 0;max-width:780px}
+
+/* Interactive Supplementary Showcase Console */
+.console-shell{margin-top:44px;background:var(--bg-console);border:1px solid var(--line-dark);border-radius:14px;box-shadow:0 22px 60px rgba(0,0,0,.45);overflow:hidden}
+.console-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;background:#080d15;border-bottom:1px solid var(--line-dark);align-items:center}
+.tab-btn{border:1px solid transparent;background:transparent;color:var(--muted-dark);padding:8px 14px;border-radius:8px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:all .15s}
+.tab-btn:hover{color:#fff;background:rgba(255,255,255,.04)}
+.tab-btn[aria-selected=true]{background:var(--bg-panel-hi);color:#fff;border-color:var(--line-dark-hi);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.tab-badge{font:700 10px/1 var(--mono);padding:3px 6px;border-radius:4px;background:rgba(56,226,208,.15);color:var(--cyan)}
+.tab-btn[aria-selected=false] .tab-badge{background:rgba(148,180,214,.12);color:var(--muted-dark)}
+
+.console-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;padding:12px 18px;background:var(--bg-panel);border-bottom:1px solid var(--line-dark)}
+.btn-group{display:inline-flex;gap:5px;align-items:center}
+.ctrl-btn{border:1px solid rgba(148,180,214,.22);background:#0b121c;color:#d6e2ef;border-radius:6px;padding:6px 11px;font-size:12px;font-weight:600;min-height:32px;transition:all .15s}
+.ctrl-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.ctrl-btn.primary{background:var(--cyan);color:#04161a;border-color:var(--cyan);min-width:86px}
+.ctrl-btn.primary:hover{background:#52eedd;color:#031316}
+.ctrl-btn[aria-pressed=true]:not(.primary){background:var(--cyan-soft);border-color:var(--cyan);color:var(--cyan)}
+.ctrl-label{font-size:11.5px;color:var(--muted-dark);display:inline-flex;align-items:center;gap:6px}
+.ctrl-select{background:#091019;color:#eef4fb;border:1px solid rgba(148,180,214,.24);border-radius:6px;padding:5px 9px;font-size:12px;min-height:32px}
+.frame-readout{font:600 12px/1 var(--mono);color:var(--cyan);padding:6px 10px;border-radius:6px;background:#070c13;border:1px solid var(--line-dark);min-width:74px;text-align:center}
+.scrubber-wrap{flex:1;min-width:190px;display:flex;align-items:center;gap:10px}
+.scrubber-wrap input[type=range]{flex:1;accent-color:var(--cyan);height:16px;cursor:pointer}
+
+.console-body{padding:18px}
+
+/* Tab 1: 4-Case Mini Strip + 3-Panel Spotlight & 2x Detail */
+.wave-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.mini-case{border:1px solid var(--line-dark);background:#080d15;border-radius:10px;padding:9px;text-align:left;transition:all .16s;display:flex;flex-direction:column;gap:7px}
+.mini-case:hover{border-color:rgba(56,226,208,.4)}
+.mini-case[aria-pressed=true]{border-color:var(--cyan);background:linear-gradient(180deg,rgba(56,226,208,.1),rgba(10,17,27,.95));box-shadow:0 0 0 1px rgba(56,226,208,.25)}
+.mini-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;width:100%}
+.mini-head strong{font-size:13px;color:#fff}
+.mini-head span{font:600 10.5px/1 var(--mono);color:var(--muted-dark)}
+.mini-case[aria-pressed=true] .mini-head span{color:var(--cyan)}
+.mini-pair{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%}
+.mini-pair canvas{width:100%;aspect-ratio:1;display:block;border-radius:5px;background:#05080d;border:1px solid rgba(148,180,214,.14)}
+.mini-sub{font-size:10.5px;color:var(--muted-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+
+.spotlight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.panel-card{background:#070b12;border:1px solid var(--line-dark);border-radius:10px;padding:11px;display:flex;flex-direction:column}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.panel-head h3{font-size:13px;font-weight:600;margin:0;color:#fff}
+.panel-head small{font:500 10.5px/1.2 var(--mono);color:var(--muted-dark)}
+.canvas-box{position:relative;width:100%;aspect-ratio:1;background:#05080c;border:1px solid rgba(148,180,214,.2);border-radius:7px;overflow:hidden;display:grid;place-items:center}
+.canvas-box canvas{width:100%;height:100%;object-fit:contain;display:block}
+.canvas-chip{position:absolute;top:9px;left:9px;padding:4px 8px;border-radius:5px;font:600 10.5px/1.2 var(--mono);background:rgba(7,12,20,.84);border:1px solid rgba(148,180,214,.26);color:#dce7f3;pointer-events:none}
+.canvas-chip.warn{background:rgba(45,18,22,.88);border-color:rgba(255,110,107,.55);color:#ffb7b5}
+.canvas-chip.good{background:rgba(11,36,38,.88);border-color:rgba(56,226,208,.5);color:var(--cyan)}
+.canvas-hint{position:absolute;bottom:8px;right:8px;padding:3px 7px;border-radius:4px;font:500 10px/1.2 var(--mono);background:rgba(7,12,20,.78);color:var(--amber);pointer-events:none}
+
+.legend-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:14px;padding:10px 14px;border-radius:8px;background:#080d15;border:1px solid var(--line-dark);font-size:11.5px;color:var(--muted-dark)}
+.wave-swatches{display:inline-flex;align-items:center;gap:4px}
+.wave-swatches i{display:inline-flex;align-items:center;justify-content:center;width:26px;height:17px;border-radius:3px;font:700 10px/1 var(--mono);color:#061018;font-style:normal}
+.ramp-bar{display:inline-block;width:140px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.18);vertical-align:middle;margin:0 6px}
+
+/* Tab 2: Clutter + Dual-ROI Chart */
+.roi-chart-card{margin-top:14px;background:#080d15;border:1px solid var(--line-dark);border-radius:10px;padding:14px 16px}
+.roi-chart-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.roi-chart-head strong{font-size:13px;color:#fff}
+.roi-badges{display:flex;flex-wrap:wrap;gap:10px;font:600 11px/1.2 var(--mono)}
+.roi-pill{padding:4px 9px;border-radius:5px;border:1px solid var(--line-dark);background:#0c1420}
+.roi-pill.prox{color:#ff9b63;border-color:rgba(255,155,99,.35)}
+.roi-pill.dist{color:#4ecaff;border-color:rgba(78,202,255,.35)}
+.roi-pill.tree{color:#9ab0c7}
+.roi-svg{width:100%;height:156px;display:block;cursor:pointer}
+
+/* Tab 3: 5-Panel Factorization Strip */
+.fact-strip{display:grid;grid-template-columns:1fr 1fr auto 1fr auto 1fr auto 1fr;gap:8px;align-items:center}
+.fact-op{font:700 20px/1 var(--mono);color:var(--cyan);text-align:center;padding:0 2px;user-select:none}
+.fact-strip .panel-card{padding:9px}
+.fact-strip .panel-head h3{font-size:12px}
+
+/* Dual-Sequence Native-Resolution Workbench */
+.workbench-section{margin-top:56px}
+.wb-shell{background:var(--bg-console);border:1px solid var(--line-dark);border-radius:14px;padding:18px;box-shadow:0 20px 54px rgba(0,0,0,.4)}
+.wb-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:12px 14px;background:var(--bg-panel);border:1px solid var(--line-dark);border-radius:10px}
+.wb-timeline{margin-top:10px;padding:8px 14px 10px;background:#080d15;border:1px solid var(--line-dark);border-radius:9px}
+.wb-timeline-top{display:flex;justify-content:space-between;font-size:11px;color:var(--muted-dark);margin-bottom:4px}
+#frameRange{width:100%;display:block;accent-color:var(--cyan);height:16px;margin:4px 0}
+.ticks{display:flex;justify-content:space-between;font:600 10px/1 var(--mono);color:var(--dim-dark);padding:0 2px}
+.wb-hint-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11.5px;color:var(--muted-dark)}
+
+.viewers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:16px}
+.pane-card{background:#080d15;border:1px solid var(--line-dark);border-radius:11px;padding:14px;min-width:0}
+.sequence-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line-dark)}
+.choose-wrap{display:flex;align-items:baseline;gap:8px;min-width:0}
+.choose{font:700 17px/1.2 var(--sans);color:#fff;background:#0f1825;border:1px solid rgba(148,180,214,.25);border-radius:6px;padding:4px 10px}
+.seq-sub{font:500 11px/1 var(--mono);color:var(--muted-dark)}
+.dice-badge{font:600 11px/1 var(--mono);color:var(--muted-dark);white-space:nowrap}
+.dice-badge strong{font-size:17px;color:var(--cyan);margin-left:5px}
+
+.stage{position:relative;margin-top:11px;background:#040609;border:1px solid rgba(148,180,214,.24);border-radius:9px;overflow:hidden;aspect-ratio:1;container-type:size;display:grid;place-items:center;touch-action:auto}
+.stage[data-mode=curtain-h],.stage[data-mode=curtain-v]{touch-action:none}
+.stage canvas.main-cv{display:block;width:min(100cqw,calc(100cqh * var(--ratio,1)));height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.stage[data-mode=curtain-h] canvas.main-cv{cursor:ns-resize}
+.stage[data-mode=curtain-v] canvas.main-cv{cursor:ew-resize}
+.stage:fullscreen{width:100vw;height:100vh;border:0;border-radius:0}
+.stage .side{position:absolute;top:11px;left:11px;background:rgba(8,13,21,.82);border:1px solid rgba(148,180,214,.24);padding:4px 9px;color:#eaf2fb;border-radius:5px;font:600 10.5px/1.2 var(--mono);pointer-events:none}
+.stage .frame-badge{position:absolute;bottom:11px;left:11px;font:600 10.5px/1.2 var(--mono);color:var(--cyan);background:rgba(8,13,21,.84);border:1px solid rgba(56,226,208,.28);padding:4px 8px;border-radius:5px;pointer-events:none}
+.stage .full{position:absolute;right:10px;bottom:10px;color:#eaf2fb;background:rgba(13,21,33,.84);border:1px solid rgba(148,180,214,.25);border-radius:5px;font-size:11px;padding:4px 9px;min-height:26px}
+.stage .full:hover{border-color:var(--cyan);color:var(--cyan)}
+.loupe-cv{position:absolute;width:168px;height:168px;border-radius:50%;border:2px solid var(--amber);box-shadow:0 8px 26px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.8);pointer-events:none;background:#040609}
+
+.split-control{display:flex;align-items:center;gap:10px;margin:9px 0 6px;font-size:11px;color:var(--muted-dark)}
+.split-control input{flex:1;width:0;accent-color:var(--cyan)}
+.case-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted-dark);gap:8px;margin-top:6px}
+.dim{font-family:var(--mono);font-size:11px}
+.download{font-size:11.5px;font-weight:600;color:var(--cyan);padding:3px 8px;border-radius:5px;border:1px solid rgba(56,226,208,.28);background:rgba(56,226,208,.08)}
+.download:hover{background:rgba(56,226,208,.18)}
+.stats{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted-dark);margin-top:6px}
+.stats strong{font-family:var(--mono);color:#fff}
+.spark{width:76px;height:22px;margin-left:auto}
+.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:8px}
+.strip button{min-width:0;border:1px solid var(--line-dark);border-radius:4px;padding:1px;background:#0d1522;position:relative;overflow:hidden;min-height:auto}
+.strip button[aria-pressed=true]{border:2px solid var(--cyan);padding:0}
+.strip img{display:block;width:100%;height:34px;object-fit:contain}
+.strip small{position:absolute;bottom:0;left:0;color:#dce7f3;background:rgba(7,11,18,.82);font:600 8.5px/1.2 var(--mono);padding:1px 3px}
+
+/* Editorial Ivory Academic Zone */
+.ivory-zone{background:var(--ivory);color:var(--ink-light);padding:64px 0 72px;border-top:1px solid #d5dde6}
+.ivory-zone .sec-eyebrow{color:var(--teal-editorial)}
+.ivory-zone .sec-title{color:var(--ink-light);font-family:var(--serif);font-weight:600}
+html[lang="zh-CN"] .ivory-zone .sec-title{font-family:var(--sans);font-weight:700}
+.ivory-zone .sec-sub{color:var(--muted-light)}
+
+.paper-block{margin-bottom:52px}
+.paper-card{background:var(--paper);border:1px solid var(--line-light);border-radius:13px;padding:24px;box-shadow:0 8px 28px rgba(19,28,39,.04)}
+.fig-frame{display:block;width:100%;border-radius:8px;border:1px solid #e6ebf0;cursor:zoom-in;transition:transform .18s,box-shadow .18s;background:#fff}
+.fig-frame:hover{box-shadow:0 10px 28px rgba(19,28,39,.1)}
+.fig-caption{margin:14px 0 0;font-size:13px;line-height:1.68;color:var(--muted-light)}
+.fig-caption strong{color:var(--ink-light)}
+
+/* Quantitative Benchmark Table */
+.table-wrap{overflow-x:auto}
+table.bench{border-collapse:collapse;width:100%;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}
+table.bench th{font:600 11px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.4px;color:var(--muted-light);border-top:2px solid var(--ink-light);border-bottom:1px solid #cfd7e0;padding:12px 12px;background:#fafbfd}
+table.bench td{padding:12px;border-bottom:1px solid var(--line-light);color:var(--ink-light)}
+table.bench tr.row-anvif{background:#edf8f7;font-weight:700}
+table.bench tr.row-anvif td{color:#0b3b3c;border-bottom-color:#bce3df}
+table.bench tr.row-student{background:#f4f8fc;font-weight:600}
+.metric-bar-cell{min-width:155px}
+.mbar{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px}
+.mbar-track{flex:1;height:6px;background:#e6ecf2;border-radius:99px;overflow:hidden;min-width:48px}
+.mbar-fill{height:100%;border-radius:99px;background:#7e93a8}
+.row-anvif .mbar-fill{background:linear-gradient(90deg,#15746e,#26b3a8)}
+.row-student .mbar-fill{background:#2d72a6}
+.warn-drop{color:#b83227;font-weight:700}
+.good-trunk{color:#0f766e;font-weight:700}
+.bench-note{font-size:12px;color:var(--muted-light);margin:12px 0 0}
+
+.two-col-figs{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
+
+/* Morphology Bridge Banner */
+.morph-bridge{display:grid;grid-template-columns:1.3fr auto;gap:24px;align-items:center;padding:26px 28px;border-radius:14px;background:linear-gradient(135deg,#0b1320 0%,#102534 100%);color:#fff;border:1px solid rgba(56,226,208,.3);margin-bottom:52px}
+.morph-bridge h3{margin:0 0 8px;font-size:22px;letter-spacing:-.3px}
+.morph-bridge p{margin:0;font-size:13.5px;color:#b2c5d8;max-width:740px}
+.morph-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.morph-tags span{font:600 11px/1 var(--mono);padding:5px 9px;border-radius:5px;background:rgba(56,226,208,.12);color:var(--cyan);border:1px solid rgba(56,226,208,.24)}
+
+/* Curated Demo Provenance & BibTeX */
+.curated-details{margin-top:18px}
+.notes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:20px}
+.notes-grid div{background:#fafbfd;border:1px solid var(--line-light);border-radius:10px;padding:15px 17px}
+.notes-grid strong{display:block;font-size:13px;color:var(--ink-light);margin-bottom:5px}
+.notes-grid p{margin:0;font-size:12px;line-height:1.68;color:var(--muted-light)}
+
+.bib-box{position:relative;background:#0e1520;color:#d6e3f0;border-radius:10px;padding:16px 18px;font:12px/1.6 var(--mono);overflow-x:auto;margin-top:14px}
+.copy-btn{position:absolute;top:11px;right:11px;background:rgba(56,226,208,.15);color:var(--cyan);border:1px solid rgba(56,226,208,.35);border-radius:6px;padding:5px 11px;font:600 11px/1 var(--mono)}
+.copy-btn:hover{background:var(--cyan);color:#041518}
+
+.site-footer{border-top:1px solid var(--line-light);padding-top:24px;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted-light)}
+.site-footer a{color:var(--blue-editorial);font-weight:600}
+
+/* Modal Lightbox for Manuscript Figures */
+.lightbox{position:fixed;inset:0;z-index:200;background:rgba(5,9,15,.92);backdrop-filter:blur(8px);display:grid;place-items:center;padding:24px;cursor:zoom-out}
+.lightbox img{max-width:96vw;max-height:90vh;object-fit:contain;border-radius:8px;background:#fff;box-shadow:0 24px 80px #000}
+.lightbox-close{position:fixed;top:18px;right:22px;background:#132030;color:#fff;border:1px solid var(--line-dark);border-radius:8px;padding:7px 13px;font:600 12px/1 var(--mono)}
+
+.error{color:var(--coral)!important}
+
+@media(max-width:1060px){
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two-col-figs{grid-template-columns:1fr}
+  .fact-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fact-op{display:none}
+  .morph-bridge{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+  .wrap,.topbar-inner{padding:0 16px}
+  .nav-links a:not(.nav-pill){display:none}
+  .wave-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spotlight-grid{grid-template-columns:1fr}
+  .viewers{grid-template-columns:1fr}
+  .notes-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<main id="top">
-  <nav id="nav" aria-label="Page navigation">
-    <a class="wordmark" href="#top">AnViF <span id="brandTag">/ DEMO</span></a>
+<header class="topbar">
+  <nav class="topbar-inner" id="nav" aria-label="Page navigation">
+    <a class="brand" href="#top">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>AnViF</span>
+      <span class="brand-sub" id="brandTag">PROJECT &amp; LIVE LAB</span>
+    </a>
     <div class="nav-links">
-      <a id="navMorph" href="morphology.html">Vessel Morphology</a>
-      <a id="navResults" href="#results">Data &amp; Metrics</a>
+      <a id="navShowcase" href="#showcase">Dynamic Showcase</a>
+      <a id="navWorkbench" href="#workbench">Dual-Sequence Lab</a>
+      <a id="navPaper" href="#method">Method &amp; Results</a>
+      <a id="navMorph" class="nav-pill" href="morphology.html">Morphology Atlas →</a>
       <div class="lang-switch" role="group" aria-label="Language">
         <button type="button" data-lang="en">EN</button>
         <button type="button" data-lang="zh">中文</button>
       </div>
     </div>
   </nav>
+</header>
 
-  <header>
-    <p class="eyebrow">DIAS · DSCA · SIDE BY SIDE</p>
-    <h1 id="heroTitle">Compare two cerebral DSA sequences,<br>frame by frame.</h1>
-    <p class="lead" id="heroLead">Drag the divider to inspect each angiogram alongside its continuous vessel opacity score.</p>
-    <p class="provenance" id="heroProv">Continuous framewise scores inside the final AnViF vessel tree · 5 cases / 8 frames each</p>
-  </header>
-
-  <section class="journal-goal">
-    <p id="goalText">Interactive demo on five precomputed DIAS and DSCA sequences · For research use only. Full code will be released upon publication.</p>
-    <div class="goal-links">
-      <a id="pseudoLink" href="https://github.com/jayzq666666-oss/AnViF/blob/main/PSEUDOCODE.md">Pseudocode ↗</a>
-      <a id="repoLink" href="https://github.com/jayzq666666-oss/AnViF">GitHub ↗</a>
-    </div>
-  </section>
-
-  <section class="transport" id="transportSection" aria-label="Shared playback controls">
-    <div class="control-row">
-      <div class="buttons">
-        <button id="prev" aria-label="Previous frame">|◀</button>
-        <button id="play" class="primary">Pause</button>
-        <button id="next" aria-label="Next frame">▶|</button>
+<div class="dark-zone" id="top">
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow-chip" id="heroEyebrow">CEREBRAL DSA · LABEL-FREE S ⊙ Vₜ FACTORIZATION</div>
+      <h1 id="heroTitle">Shared Anatomy and Dynamic Visibility Factorization for Label-Free Cerebral DSA Segmentation</h1>
+      <p class="hero-lead" id="heroLead">Directly from unannotated angiographic sequences, <strong>AnViF</strong> decouples a stationary vascular envelope <strong>S</strong> from transient contrast bolus visibility <strong>V<sub>t</sub></strong> (<strong>q<sub>t</sub> = S ⊙ V<sub>t</sub></strong>)—recovering both native-resolution vessel trees and unthresholded framewise opacity maps.</p>
+      <div class="cta-row">
+        <a class="btn-cta primary" id="ctaShowcase" href="#showcase">▶ Interactive Supplementary Lab</a>
+        <a class="btn-cta" id="ctaWorkbench" href="#workbench">⇄ Dual-Sequence 16-bit Workbench</a>
+        <a class="btn-cta" id="ctaMorph" href="morphology.html">⑂ Bifurcation &amp; Morphology Explorer</a>
+        <a class="btn-cta" id="ctaPseudo" href="https://github.com/jayzq666666-oss/AnViF/blob/main/PSEUDOCODE.md">Pseudocode ↗</a>
+        <a class="btn-cta" id="ctaRepo" href="https://github.com/jayzq666666-oss/AnViF">GitHub ↗</a>
       </div>
-      <output id="frameLabel">01 / 08</output>
-      <label><span id="lblSpeed">Speed</span><select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
-      <label><span id="lblMode">View</span><select id="mode"><option value="curtain">Split curtain</option><option value="original">Raw angiogram</option><option value="score">Score map</option></select></label>
-      <label><span id="lblGain">Display gain</span><select id="gain"><option value="1" selected>×1 raw</option><option value="2">×2</option><option value="4">×4</option><option value="8">×8</option></select></label>
-      <button id="reset">Center split</button>
-      <button id="swap">Swap top / bottom</button>
-    </div>
-    <label class="timeline-label" for="frameRange"><span id="lblTimeline">Shared timeline</span><span id="lblTimelineSub">Sequences align by saved frame index only</span></label>
-    <input id="frameRange" type="range" min="0" max="7" step="1" value="0">
-    <div class="ticks" aria-hidden="true"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span></div>
-    <p class="hint" id="shortcutsHint">Space Play / Pause <i>·</i> ← → Step frames <i>·</i> Drag vertically to move divider</p>
-    <p id="hint" class="hint">1× playback is 350 ms per frame.</p>
-  </section>
 
-  <p class="channel-explainer">
-    <strong id="explainerTitle">Framewise opacity score</strong>
-    <b class="gray-scale" aria-hidden="true"></b>
-    <span id="gainLegend">×1 raw: scores 0–1 map linearly from black to white.</span>
-    <span id="explainerTail">Gain applies to display only; statistics and 16-bit downloads preserve raw scores.</span>
-  </p>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val">0.7562 / 0.7855 <span>Dice</span></div>
+          <div class="kpi-title" id="kpi1Title">Strongest Label-Free Accuracy</div>
+          <div class="kpi-desc" id="kpi1Desc">DIAS20 / DSCA44 3-seed union Dice (+8.97 / +14.31 pp over DeNVeR) while running 7.0–8.5× faster.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">99.0% / 99.2% <span>Recall</span></div>
+          <div class="kpi-title" id="kpi2Title">Zero Proximal Trunk Dropout</div>
+          <div class="kpi-desc" id="kpi2Desc">Preserves wide arterial trunks (d &gt; 6 px) where cross-cohort nnU-Net v2 drops to 88.9% on DIAS20.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">0.80 s / 1.31 s <span>178–236×</span></div>
+          <div class="kpi-title" id="kpi3Title">Consensus-Distilled Student</div>
+          <div class="kpi-desc" id="kpi3Desc">Label-free 8-frame 2D U-Net + Stage 3 verification in 0.68 GiB VRAM within ~2.45 pp Dice of full TTO.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">0.008 s <span>ΔTTP MAE</span></div>
+          <div class="kpi-title" id="kpi4Title">Clinical Bolus-Timing Fidelity</div>
+          <div class="kpi-desc" id="kpi4Desc">29/30 (96.7%) exact ICA→M1 peak-frame matches on external 4 fps clinical DICOMs without intensity saturation.</div>
+        </div>
+      </div>
+    </section>
 
-  <section class="viewers pair" id="pair" aria-label="Side-by-side sequence comparison"></section>
+    <!-- INTERACTIVE SUPPLEMENTARY HIGHLIGHTS LAB -->
+    <section id="showcase" aria-labelledby="scHeading">
+      <div class="sec-head">
+        <div>
+          <p class="sec-eyebrow" id="scEyebrow">INTERACTIVE SUPPLEMENTARY SHOWCASE · REAL-TIME CANVAS</p>
+          <h2 class="sec-title" id="scHeading">Bolus Wavefront, Clutter Rejection &amp; Physics Factorization</h2>
+          <p class="sec-sub" id="scSub">Explore the visual demonstrations from our supplementary videos directly on interactive pixel canvases—switch color encodings, drag the 2× distal microvascular ROI box, or click any bolus timepoint.</p>
+        </div>
+      </div>
 
-  <section class="evidence" id="results">
-    <div class="section-heading">
-      <p class="eyebrow">SOURCE &amp; EVALUATION</p>
-      <h2 id="resultsTitle">Data &amp; Metrics</h2>
-      <p id="resultsDesc">Each panel displays continuous model scores restricted to the final AnViF vessel tree (zero outside). Scores are uncalibrated. Table Dice evaluates the temporal union of thresholded frame masks against each sequence's native reference annotation using a threshold sweep; these five curated cases do not represent cohort-wide benchmark means.</p>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <caption id="tableCaption">AnViF · Five curated DIAS and DSCA examples</caption>
-        <thead>
-          <tr>
-            <th id="thSeq">Sequence</th>
-            <th id="thRes">Native resolution</th>
-            <th id="thThr">Display threshold</th>
-            <th id="thDice">Sequence-union Dice</th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
-    <div class="notes">
-      <p><strong id="note1Title">Framewise opacity score</strong><span id="note1Body">Starts from the primary branch score and incorporates positive gains from the quadratic-background supplementary branch weighted by local weak-signal evidence. Sparklines track the mean score inside the final vessel tree.</span></p>
-      <p><strong id="note2Title">Frame index &amp; timing</strong><span id="note2Body">Both sequences play synchronously by saved frame index rather than physical acquisition timestamp. Pause on any frame to inspect vascular branches side by side.</span></p>
-      <p><strong id="note3Title">Native-resolution export</strong><span id="note3Body">Interactive display multiplies scores by the selected visual gain for 8-bit rendering. The download button fetches the untouched 16-bit grayscale PNG for the current frame.</span></p>
-    </div>
-  </section>
+      <div class="console-shell">
+        <div class="console-tabs" role="tablist" aria-label="Supplementary visual modules">
+          <button type="button" class="tab-btn" role="tab" id="tabBtnWave" data-sctab="wave" aria-selected="true">
+            <span class="tab-badge">S1</span>
+            <span id="tabLblWave">Wavefront &amp; 2× Microvascular Replay</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tabBtnClutter" data-sctab="clutter" aria-selected="false">
+            <span class="tab-badge">S2</span>
+            <span id="tabLblClutter">Single-Frame Clutter vs. Dual-ROI Transit</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tabBtnFactor" data-sctab="factor" aria-selected="false">
+            <span class="tab-badge">S3</span>
+            <span id="tabLblFactor">S ⊙ Vₜ Factorization vs. Saturating Prior</span>
+          </button>
+        </div>
 
-  <footer>
-    <span id="footerLabel">AnViF · Framewise Opacity Viewer</span>
-    <a id="backTop" href="#top">Back to top</a>
-  </footer>
+        <div class="console-toolbar">
+          <div class="btn-group">
+            <button type="button" class="ctrl-btn" id="scPrev" aria-label="Previous frame">|◀</button>
+            <button type="button" class="ctrl-btn primary" id="scPlay">Ⅱ Pause</button>
+            <button type="button" class="ctrl-btn" id="scNext" aria-label="Next frame">▶|</button>
+          </div>
+          <span class="frame-readout" id="scFrameLbl">01 / 08</span>
+
+          <label class="ctrl-label" id="scCaseWrap">
+            <span id="scCaseLbl">Sequence</span>
+            <select class="ctrl-select" id="scCaseSel"></select>
+          </label>
+
+          <label class="ctrl-label" id="scRenderWrap">
+            <span id="scRenderLbl">Encoding</span>
+            <select class="ctrl-select" id="scRenderSel">
+              <option value="wavefront">First-arrival wavefront × qₜ</option>
+              <option value="overlay">DSA + cyan mask &amp; tree memory</option>
+              <option value="rainbow">Continuous spectrum qₜ (0–1)</option>
+              <option value="peak">Peak-opacity frame × qₜ</option>
+            </select>
+          </label>
+
+          <div class="scrubber-wrap">
+            <input type="range" id="scRange" min="0" max="7" step="1" value="0" aria-label="Showcase frame timeline">
+          </div>
+
+          <button type="button" class="ctrl-btn" id="scResetRoi" title="Reset 2x ROI box">↺ Reset 2× ROI</button>
+        </div>
+
+        <div class="console-body">
+          <!-- TAB 1: WAVEFRONT & 2X MICROVASCULAR DETAIL -->
+          <div id="scPaneWave" role="tabpanel" aria-labelledby="tabBtnWave">
+            <div class="wave-strip" id="waveMiniStrip" aria-label="Four synchronized showcase sequences"></div>
+            <div class="spotlight-grid">
+              <div class="panel-card">
+                <div class="panel-head">
+                  <h3 id="wvCol1Title">1 · DSA Input Iₜ (Drag Gold 2× Box)</h3>
+                  <small id="wvCol1Sub">Fixed sequence window</small>
+                </div>
+                <div class="canvas-box">
+                  <canvas id="wvRawCv" width="480" height="480"></canvas>
+                  <span class="canvas-chip" id="wvCaseChip">DSCA 007</span>
+                  <span class="canvas-hint" id="wvDragHint">Drag gold box to inspect 2×</span>
+                </div>
+              </div>
+              <div class="panel-card">
+                <div class="panel-head">
+                  <h3 id="wvCol2Title">2 · Dynamic Vessel Readout</h3>
+                  <small id="wvCol2Sub">Verified AnViF vascular tree</small>
+                </div>
+                <div class="canvas-box">
+                  <canvas id="wvMainCv" width="480" height="480"></canvas>
+                  <span class="canvas-chip good" id="wvTreeChip">Tree mean: 0.000</span>
+                </div>
+              </div>
+              <div class="panel-card">
+                <div class="panel-head">
+                  <h3 id="wvCol3Title">3 · 2× Distal Microvascular Replay</h3>
+                  <small id="wvCol3Sub">Synchronized cortical zoom</small>
+                </div>
+                <div class="canvas-box">
+                  <canvas id="wvZoomCv" width="480" height="480"></canvas>
+                  <span class="canvas-chip" id="wvZoomChip">2× Matched Crop</span>
+                </div>
+              </div>
+            </div>
+            <div class="legend-bar" id="wvLegendBar">
+              <div>
+                <strong id="wvLegTitle" style="color:#fff;margin-right:8px">First-detection frame (qₜ ≥ 0.5):</strong>
+                <span class="wave-swatches" id="wvSwatches"></span>
+              </div>
+              <span id="wvLegNote">Hue marks earliest arrival frame; pixel brightness tracks continuous opacity qₜ (slate = rest of predicted tree).</span>
+            </div>
+          </div>
+
+          <!-- TAB 2: CLUTTER VS CLEAN Q_T & DUAL-ROI CURVES -->
+          <div id="scPaneClutter" role="tabpanel" aria-labelledby="tabBtnClutter" hidden>
+            <div class="spotlight-grid">
+              <div class="panel-card">
+                <div class="panel-head">
+                  <h3 id="clCol1Title">1 · Native DSA Frame Iₜ</h3>
+                  <small id="clCol1Sub">Proximal (P) &amp; Distal (D) ROIs</small>
+                </div>
+                <div class="canvas-box">
+                  <canvas id="clRawCv" width="480" height="480"></canvas>
+                  <span class="canvas-chip" id="clSigmaChip">Noise σₜ = --</span>
+                </div>
+              </div>
+              <div class="panel-card">
+                <div class="panel-head">
+                  <h3 id="clCol2Title" style="color:var(--coral)">2 · Single-Frame Contrast SNR</h3>
+                  <small id="clCol2Sub">(μₜ − Iₜ)₊ / 6σₜ · no model</small>
+                </div>
+                <div class="canvas-box">
+                  <canvas id="clSnrCv" width="480" height="480"></canvas>
+                  <span class="canvas-chip warn" id="clClutterChip">Off-tree SNR ≥ 0.5: --% of FOV</span>
+                </div>
+              </div>
+              <div class="panel-card">
+                <div class="panel-head">
+                  <h3 id="clCol3Title" style="color:var(--cyan)">3 · AnViF Dynamic Opacity Qₜ</h3>
+                  <small id="clCol3Sub">Identical [0, 1] scale · verified tree</small>
+                </div>
+                <div class="canvas-box">
+                  <canvas id="clAnvifCv" width="480" height="480"></canvas>
+                  <span class="canvas-chip good" id="clCleanChip">Off-tree clutter: 0.0%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="roi-chart-card">
+              <div class="roi-chart-head">
+                <strong id="clChartTitle">Synchronized Proximal Trunk vs. Distal Cortical Bolus Progression (Click any frame t = 1…8)</strong>
+                <div class="roi-badges">
+                  <span class="roi-pill prox" id="clProxBadge">● P: --</span>
+                  <span class="roi-pill dist" id="clDistBadge">● D: --</span>
+                  <span class="roi-pill tree" id="clTreeBadge">--- Tree mean: --</span>
+                </div>
+              </div>
+              <svg class="roi-svg" id="clSvg" viewBox="0 0 920 156" role="img" aria-label="Proximal and distal ROI bolus trajectories"></svg>
+            </div>
+          </div>
+
+          <!-- TAB 3: PHYSICS FACTORIZATION S * V_t VS T_t -->
+          <div id="scPaneFactor" role="tabpanel" aria-labelledby="tabBtnFactor" hidden>
+            <div class="fact-strip">
+              <div class="panel-card">
+                <div class="panel-head"><h3 id="fc1Title">DSA Input Iₜ</h3><small>Native window</small></div>
+                <div class="canvas-box"><canvas id="fcRawCv" width="360" height="360"></canvas></div>
+              </div>
+              <div class="panel-card">
+                <div class="panel-head"><h3 id="fc2Title" style="color:var(--coral)">Warm-Start Tₜ</h3><small id="fc2Sub">Saturates early</small></div>
+                <div class="canvas-box"><canvas id="fcTeachCv" width="360" height="360"></canvas></div>
+              </div>
+              <div class="fact-op">→</div>
+              <div class="panel-card">
+                <div class="panel-head"><h3 id="fc3Title" style="color:var(--ice)">Shared Anatomy S</h3><small id="fc3Sub">Time-invariant</small></div>
+                <div class="canvas-box"><canvas id="fcSCv" width="360" height="360"></canvas></div>
+              </div>
+              <div class="fact-op">⊙</div>
+              <div class="panel-card">
+                <div class="panel-head"><h3 id="fc4Title" style="color:#9de9ae">Visibility Vₜ</h3><small>Support S ≥ 0.1</small></div>
+                <div class="canvas-box"><canvas id="fcVCv" width="360" height="360"></canvas></div>
+              </div>
+              <div class="fact-op">=</div>
+              <div class="panel-card">
+                <div class="panel-head"><h3 id="fc5Title" style="color:var(--cyan)">Opacity qₜ</h3><small>Exact S ⊙ Vₜ</small></div>
+                <div class="canvas-box"><canvas id="fcQCv" width="360" height="360"></canvas></div>
+              </div>
+            </div>
+
+            <div class="roi-chart-card">
+              <div class="roi-chart-head">
+                <strong id="fcChartTitle">Why Factorization Matters: Unfactorized Prior Tₜ Clips to 1.0, Whereas qₜ = S ⊙ Vₜ Preserves True Bolus Waveform</strong>
+                <div class="roi-badges">
+                  <span class="roi-pill" style="color:var(--coral);border-color:rgba(255,110,107,.35)" id="fcTeachBadge">--■-- Warm-start Tₜ (saturates)</span>
+                  <span class="roi-pill" style="color:var(--cyan);border-color:rgba(56,226,208,.35)" id="fcAnvifBadge">● AnViF qₜ = S ⊙ Vₜ</span>
+                  <button type="button" class="ctrl-btn" id="fcRoiToggle" style="min-height:26px;padding:3px 9px;font-size:11px">ROI: Distal Cortical</button>
+                </div>
+              </div>
+              <svg class="roi-svg" id="fcSvg" viewBox="0 0 920 156" role="img" aria-label="Comparison between saturating warm-start prior and factorized opacity"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DUAL-SEQUENCE NATIVE-RESOLUTION WORKBENCH -->
+    <section class="workbench-section" id="workbench" aria-labelledby="wbHeading">
+      <div class="sec-head">
+        <div>
+          <p class="sec-eyebrow" id="wbEyebrow">NATIVE-RESOLUTION WORKBENCH · 5 CASES · 16-BIT EXPORT</p>
+          <h2 class="sec-title" id="wbHeading">Side-by-Side Framewise Opacity Inspector</h2>
+          <p class="sec-sub" id="wbSub">Compare any two native-resolution DIAS and DSCA sequences synchronously. Drag the split curtain, switch among five live radiological color LUTs, inspect 1-px cortical branches with the 2.5× hover loupe, or download untouched 16-bit score PNGs.</p>
+        </div>
+      </div>
+
+      <div class="wb-shell">
+        <section class="wb-controls" id="transportSection" aria-label="Shared playback controls">
+          <div class="btn-group">
+            <button type="button" class="ctrl-btn" id="prev" aria-label="Previous frame">|◀</button>
+            <button type="button" class="ctrl-btn primary" id="play">Ⅱ Pause</button>
+            <button type="button" class="ctrl-btn" id="next" aria-label="Next frame">▶|</button>
+          </div>
+          <output class="frame-readout" id="frameLabel">01 / 08</output>
+
+          <label class="ctrl-label"><span id="lblLut">Palette</span>
+            <select class="ctrl-select" id="lut">
+              <option value="biolum" selected>Bioluminescent Teal-Gold</option>
+              <option value="wavefront">First-Arrival Wavefront</option>
+              <option value="overlay">DSA + Cyan Score Overlay</option>
+              <option value="rainbow">Spectrum Rainbow (0–1)</option>
+              <option value="gray">Linear Grayscale (0–1)</option>
+            </select>
+          </label>
+
+          <label class="ctrl-label"><span id="lblMode">View</span>
+            <select class="ctrl-select" id="mode">
+              <option value="curtain-h" selected>Horizontal curtain</option>
+              <option value="curtain-v">Vertical curtain</option>
+              <option value="score">Full score / LUT</option>
+              <option value="original">Full raw angiogram</option>
+            </select>
+          </label>
+
+          <label class="ctrl-label"><span id="lblGain">Gain</span>
+            <select class="ctrl-select" id="gain">
+              <option value="1" selected>×1 raw</option>
+              <option value="2">×2</option>
+              <option value="4">×4</option>
+              <option value="8">×8</option>
+            </select>
+          </label>
+
+          <label class="ctrl-label"><span id="lblSpeed">Speed</span>
+            <select class="ctrl-select" id="speed">
+              <option value=".5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+
+          <button type="button" class="ctrl-btn" id="loupeBtn" aria-pressed="false">🔍 2.5× Loupe</button>
+          <button type="button" class="ctrl-btn" id="reset">Center split</button>
+          <button type="button" class="ctrl-btn" id="swap">Swap sides</button>
+        </section>
+
+        <div class="wb-timeline">
+          <div class="wb-timeline-top">
+            <span id="lblTimeline">Shared frame timeline</span>
+            <span id="lblTimelineSub">Sequences align by saved frame index · Gain &amp; LUT apply to display only (16-bit PNG preserves raw values)</span>
+          </div>
+          <input id="frameRange" type="range" min="0" max="7" step="1" value="0">
+          <div class="ticks" aria-hidden="true"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span></div>
+        </div>
+
+        <div class="wb-hint-row">
+          <span id="shortcutsHint">Space Play/Pause · ← → Step frames · Drag on canvas to move curtain · L Toggle 2.5× Loupe</span>
+          <span id="hint">1× playback is 350 ms per frame.</span>
+        </div>
+
+        <div class="viewers" id="pair" aria-label="Side-by-side sequence comparison"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- EDITORIAL IVORY ACADEMIC ZONE -->
+<main class="ivory-zone" id="method">
+  <div class="wrap">
+    <!-- Method Overview -->
+    <section class="paper-block">
+      <div class="sec-head">
+        <div>
+          <p class="sec-eyebrow" id="mthEyebrow">PHYSICS-ALIGNED ARCHITECTURE</p>
+          <h2 class="sec-title" id="mthTitle">Anatomy–Visibility Factorization &amp; Self-Calibrated Readout</h2>
+          <p class="sec-sub" id="mthSub">Under logarithmic X-ray attenuation (Iₜ ≈ Bₜ − A qₜ), AnViF keeps vascular anatomy stationary in shared coordinates (S) while modeling contrast passage through bounded visibility fields (Vₜ ∈ [0, 1]).</p>
+        </div>
+      </div>
+      <div class="paper-card">
+        <img class="fig-frame" data-zoom src="assets/figures/factorization.webp" alt="Figure 1: Anatomy-visibility factorization, evidence-gated anchoring, dilution compensation, and self-calibrated tree readout" loading="lazy">
+        <p class="fig-caption" id="fig1Cap"><strong>Figure 1 · Overview of AnViF.</strong> <strong>(a)</strong> Shared anatomy <em>S</em> and framewise visibility <em>V<sub>t</sub></em> jointly recover a static sequence-union vessel mask and dynamic opacity <em>q<sub>t</sub> = S ⊙ V<sub>t</sub></em>. <strong>(b)</strong> Evidence-gated asymmetric anchoring relaxes prior stiffness in uncertain zones to recover faint distal branches. <strong>(c)</strong> Native-resolution dual-branch refinement and monotone dilution compensation restore attenuated thin vessels. <strong>(d)</strong> Sequence-local HGB rescoring, boundary-arc threshold calibration, and bolus-consistent tree verification suppress skull-base clutter without target-domain tuning.</p>
+      </div>
+    </section>
+
+    <!-- Benchmark Results Table -->
+    <section class="paper-block" id="results">
+      <div class="sec-head">
+        <div>
+          <p class="sec-eyebrow" id="resEyebrow">QUANTITATIVE BENCHMARKS · 3-SEED COHORT EVALUATION</p>
+          <h2 class="sec-title" id="resTitle">Native-Resolution Performance on DIAS20 &amp; DSCA44</h2>
+          <p class="sec-sub" id="resSub">Evaluated at native spatial resolution across DIAS20 (20 sequences, 800×800) and DSCA44 (44 sequences from 14 patients, 472×512 to 1232×1232), averaged over seeds 42, 142, and 242 on an NVIDIA RTX 4090 GPU.</p>
+        </div>
+      </div>
+      <div class="paper-card">
+        <div class="table-wrap">
+          <table class="bench">
+            <thead>
+              <tr>
+                <th id="bThMethod">Method</th>
+                <th id="bThTrack">Supervision / Track</th>
+                <th id="bThDias">DIAS20 Dice / clDice</th>
+                <th id="bThDsca">DSCA44 Dice / clDice</th>
+                <th id="bThTrunk">Wide-Trunk Recall (DIAS / DSCA)</th>
+                <th id="bThTime">RTX 4090 Latency</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Sato–MinIP</td>
+                <td data-i18n="trFilter">Label-free filter</td>
+                <td class="metric-bar-cell"><div class="mbar"><span>0.6028 / 0.4665</span><span class="mbar-track"><i class="mbar-fill" style="width:68%"></i></span></div></td>
+                <td class="metric-bar-cell"><div class="mbar"><span>0.6467 / 0.5080</span><span class="mbar-track"><i class="mbar-fill" style="width:73%"></i></span></div></td>
+                <td>94.1% / 96.4%</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>Jerman–MinIP</td>
+                <td data-i18n="trFilter">Label-free filter</td>
+                <td class="metric-bar-cell"><div class="mbar"><span>0.6320 / 0.5582</span><span class="mbar-track"><i class="mbar-fill" style="width:72%"></i></span></div></td>
+                <td class="metric-bar-cell"><div class="mbar"><span>0.7001 / 0.6510</span><span class="mbar-track"><i class="mbar-fill" style="width:79%"></i></span></div></td>
+                <td><span class="warn-drop">84.0% / 84.4%</span></td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>FreeCOS (XCAD)</td>
+                <td data-i18n="trSsl">Coronary SSL transfer</td>
+                <td class="metric-bar-cell"><div class="mbar"><span>0.5322 / 0.3717</span><span class="mbar-track"><i class="mbar-fill" style="width:60%"></i></span></div></td>
+                <td class="metric-bar-cell"><div class="mbar"><span>0.4970 / 0.4461</span><span class="mbar-track"><i class="mbar-fill" style="width:56%"></i></span></div></td>
+                <td>96.0% / 99.0%</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>DeNVeR</td>
+                <td data-i18n="trDenver">Label-free flow TTO</td>
+                <td class="metric-bar-cell"><div class="mbar"><span>0.6665 / 0.5435</span><span class="mbar-track"><i class="mbar-fill" style="width:76%"></i></span></div></td>
+                <td class="metric-bar-cell"><div class="mbar"><span>0.6424 / 0.4869</span><span class="mbar-track"><i class="mbar-fill" style="width:73%"></i></span></div></td>
+                <td>98.2% / 98.5%</td>
+                <td>1606.7 s / 1637.0 s*</td>
+              </tr>
+              <tr class="row-anvif">
+                <td>AnViF (Full)</td>
+                <td data-i18n="trAnvif">Label-free S ⊙ Vₜ TTO</td>
+                <td class="metric-bar-cell"><div class="mbar"><span>0.7562 / 0.6601</span><span class="mbar-track"><i class="mbar-fill" style="width:86%"></i></span></div></td>
+                <td class="metric-bar-cell"><div class="mbar"><span>0.7855 / 0.7423</span><span class="mbar-track"><i class="mbar-fill" style="width:89%"></i></span></div></td>
+                <td><span class="good-trunk">99.0% / 99.2%</span></td>
+                <td>189.3 s / 233.3 s</td>
+              </tr>
+              <tr class="row-student">
+                <td>AnViF-Distilled U-Net + Stage 3</td>
+                <td data-i18n="trStudent">Label-free 8-frame student</td>
+                <td class="metric-bar-cell"><div class="mbar"><span>0.7317 / 0.6655</span><span class="mbar-track"><i class="mbar-fill" style="width:83%"></i></span></div></td>
+                <td class="metric-bar-cell"><div class="mbar"><span>0.7611 / 0.6793</span><span class="mbar-track"><i class="mbar-fill" style="width:86%"></i></span></div></td>
+                <td>—</td>
+                <td><strong>0.80 s / 1.31 s</strong></td>
+              </tr>
+              <tr>
+                <td>nnU-Net v2† (DSCA144-trained)</td>
+                <td data-i18n="trSup">Cross-cohort supervised (DIAS20†)</td>
+                <td class="metric-bar-cell"><div class="mbar"><span>0.7410† / 0.6887†</span><span class="mbar-track"><i class="mbar-fill" style="width:84%"></i></span></div></td>
+                <td class="metric-bar-cell"><div class="mbar"><span>0.8782 / 0.8656</span><span class="mbar-track"><i class="mbar-fill" style="width:100%"></i></span></div></td>
+                <td><span class="warn-drop">88.9%†</span> / 98.8%</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="bench-note" id="benchNote">*DeNVeR timing excludes reused RAFT optical-flow preprocessing. †Cross-cohort zero-shot transfer (DSCA144 → DIAS20); DSCA44 column for nnU-Net v2 reflects in-domain supervised training on DSCA144.</p>
+      </div>
+    </section>
+
+    <!-- Qualitative & Topological Figures Side-by-Side -->
+    <section class="paper-block two-col-figs">
+      <div class="paper-card">
+        <img class="fig-frame" data-zoom src="assets/figures/comparison.webp" alt="Figure 2: Quantile-stratified DIAS and DSCA qualitative comparison with matched enlargements" loading="lazy">
+        <p class="fig-caption" id="fig2Cap"><strong>Figure 2 · Quantile-stratified qualitative comparison.</strong> Cohort-median (<strong>a</strong> DIAS s47, <strong>b</strong> DSCA 042) and challenging 10th-percentile (<strong>c</strong> DIAS s44 skull-base clutter, <strong>d</strong> 512×512 DSCA 022) cases. White = TP, magenta = FP, cyan = FN. Click figure to zoom.</p>
+      </div>
+      <div class="paper-card">
+        <img class="fig-frame" data-zoom src="assets/figures/structure.webp" alt="Figure 3: Thin-vessel recall, wide-trunk recall, and connected-component error" loading="lazy">
+        <p class="fig-caption" id="fig3Cap"><strong>Figure 3 · Vessel caliber &amp; topological integrity.</strong> <strong>(a)</strong> Thin-vessel centerline recall (<em>d</em> ≤ 3 px). <strong>(b)</strong> Wide-trunk recall (<em>d</em> &gt; 6 px), highlighting cross-cohort supervised trunk dropout (&lt; 90% in red) vs. AnViF (99.0% / 99.2%). <strong>(c)</strong> Component-count error |Δβ₀| (log scale, lower is better).</p>
+      </div>
+    </section>
+
+    <!-- Bridge to Morphology & Bifurcation Atlas -->
+    <section class="morph-bridge">
+      <div>
+        <h3 id="mbTitle">Interactive Vessel Bifurcation Topology &amp; Provisional Labeling</h3>
+        <p id="mbDesc">Inspect skeletonized vessel trees segment by segment across all 8 frames—click any centerline between junctions to measure projected lumen width, arc length, provisional arterial territory (ICA / ACA / MCA / ECA), and framewise coverage bars, or export the complete segment table as CSV.</p>
+        <div class="morph-tags">
+          <span id="mbTag1">322–590 Skeleton Segments / Case</span>
+          <span id="mbTag2">8-Frame Coverage Histograms</span>
+          <span id="mbTag3">Interactive Territory Filter &amp; CSV Export</span>
+        </div>
+      </div>
+      <div>
+        <a class="btn-cta primary" id="mbBtn" href="morphology.html" style="padding:13px 22px;font-size:14px">Open Morphology Explorer →</a>
+      </div>
+    </section>
+
+    <!-- Curated 5-Case Workbench Metadata & Provenance -->
+    <section class="paper-block">
+      <div class="paper-card">
+        <div class="sec-head" style="margin-bottom:12px">
+          <div>
+            <p class="sec-eyebrow" id="curEyebrow">WORKBENCH CASE PROVENANCE &amp; CITATION</p>
+            <h2 class="sec-title" id="resultsTitle" style="font-size:22px">Curated Workbench Examples &amp; Research Scope</h2>
+          </div>
+        </div>
+        <p style="font-size:12.5px;color:var(--muted-light);margin:0 0 14px" id="resultsDesc">Each panel in the Dual-Sequence Workbench displays continuous model scores restricted to the final AnViF vessel tree (zero outside). Scores are uncalibrated. Table Dice below evaluates the temporal union of thresholded frame masks on these five curated examples using a display threshold sweep and does not represent cohort-wide benchmark means.</p>
+        <div class="table-wrap curated-details">
+          <table class="bench">
+            <thead>
+              <tr>
+                <th id="thSeq">Sequence</th>
+                <th id="thRes">Native resolution</th>
+                <th id="thThr">Display threshold</th>
+                <th id="thDice">Curated sequence-union Dice</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+
+        <div class="notes-grid">
+          <div><strong id="note1Title">Framewise opacity score</strong><p id="note1Body">Combines the primary native-resolution branch score with positive weak-evidence-weighted gains from the quadratic-background supplementary branch inside the verified AnViF vascular tree.</p></div>
+          <div><strong id="note2Title">Datasets &amp; compliance</strong><p id="note2Body">Visual examples derive strictly from public DIAS (MedIA 2024) and DSCA (IEEE TMI 2025) benchmarks under their respective academic licenses. No external clinical DICOM images are included.</p></div>
+          <div><strong id="note3Title">Native 16-bit score export</strong><p id="note3Body">Interactive palettes and display gain (×1–×8) affect 8-bit screen rendering only. Clicking Download fetches the untouched native-resolution 16-bit grayscale score PNG.</p></div>
+        </div>
+
+        <div class="bib-box">
+          <button type="button" class="copy-btn" id="copyBibBtn">Copy BibTeX</button>
+<pre style="margin:0;font:inherit" id="bibPre">@article{anvif2026,
+  title   = {AnViF: Shared Anatomy and Dynamic Visibility Factorization for Label-Free Vessel Segmentation in Cerebral Digital Subtraction Angiography},
+  author  = {{AnViF Authors}},
+  year    = {2026},
+  note    = {Manuscript under review},
+  url     = {https://github.com/jayzq666666-oss/AnViF}
+}</pre>
+        </div>
+
+        <footer class="site-footer">
+          <span id="footerLabel">AnViF · Shared Anatomy &amp; Dynamic Visibility Factorization · For Academic Research Only</span>
+          <div>
+            <a href="morphology.html" id="footMorph" style="margin-right:16px">Morphology Atlas</a>
+            <a href="https://github.com/jayzq666666-oss/AnViF" style="margin-right:16px">GitHub</a>
+            <a id="backTop" href="#top">Back to top ↑</a>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </div>
 </main>
 
+<!-- Lightbox Modal -->
+<div class="lightbox" id="lightbox" hidden>
+  <button type="button" class="lightbox-close" id="lightboxClose">✕ Close (Esc)</button>
+  <img id="lightboxImg" alt="">
+</div>
+
+<!-- Dual-Sequence Workbench Pane Template -->
 <template id="pane">
-  <article class="sequence pane">
+  <article class="pane-card">
     <div class="sequence-heading">
-      <h2><select class="choose"></select><small class="seq-sub"></small></h2>
-      <span class="offline-tag"></span>
+      <div class="choose-wrap">
+        <select class="choose"></select>
+        <small class="seq-sub"></small>
+      </div>
+      <span class="dice-badge"><span class="metric-label"></span><strong></strong></span>
     </div>
-    <div class="case-heading">
-      <h3 class="card-sub"></h3>
-      <span class="dice metric"><span class="metric-label"></span><strong></strong></span>
-    </div>
-    <div class="stage" data-mode="curtain">
-      <canvas tabindex="0"></canvas>
-      <span class="tag side left"></span>
+    <div class="stage" data-mode="curtain-h">
+      <canvas class="main-cv" tabindex="0"></canvas>
+      <canvas class="loupe-cv" width="168" height="168" hidden></canvas>
+      <span class="tag side"></span>
       <span class="frame-badge"></span>
       <button class="full" type="button"></button>
     </div>
@@ -284,162 +868,360 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify
   "use strict";
   const $ = id => document.getElementById(id);
   const digits = n => String(n).padStart(2, "0");
-  const modes = ["curtain", "original", "score"];
 
+  /* ---------- Color LUT Precomputation (256 entries -> [R, G, B]) ---------- */
+  function hexRgb(h) {
+    const s = h.replace("#", "");
+    return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+  }
+  function buildRamp(stopsHex) {
+    const stops = stopsHex.map(hexRgb);
+    const out = new Uint8Array(256 * 3);
+    const n = stops.length - 1;
+    for (let i = 0; i < 256; i++) {
+      const v = (i / 255) * n;
+      const lo = Math.min(Math.floor(v), n - 1);
+      const f = v - lo;
+      out[i * 3]     = Math.round(stops[lo][0] * (1 - f) + stops[lo + 1][0] * f);
+      out[i * 3 + 1] = Math.round(stops[lo][1] * (1 - f) + stops[lo + 1][1] * f);
+      out[i * 3 + 2] = Math.round(stops[lo][2] * (1 - f) + stops[lo + 1][2] * f);
+    }
+    return out;
+  }
+
+  const WAVE_HEX = ["#4b9bff", "#45c9ff", "#4de7dc", "#9de9ae", "#e2ed85", "#ffd069", "#ff975a", "#ff656b"];
+  const WAVE_RGB = WAVE_HEX.map(hexRgb);
+  const MORPH_FIRST_RGB = ["#524baf", "#476aca", "#328dd1", "#28aaa8", "#66c293", "#b1cc73", "#e4ba60", "#f58950"].map(hexRgb);
+
+  const LUT_BIOLUM  = buildRamp(["#070b11", "#11314a", "#17768e", "#32d7c6", "#b7f3c5", "#fff4b8"]);
+  const LUT_RAINBOW = buildRamp(["#070b11", "#2c67c9", "#28b8d5", "#58dfa8", "#cde878", "#ffb35c", "#ff6468"]);
+  const LUT_TEACHER = buildRamp(["#070b11", "#2d1a22", "#6e2a35", "#bc4749", "#f07c65", "#ffd2b8"]);
+  const LUT_ANATOMY = buildRamp(["#070b11", "#132946", "#23538a", "#4b9bff", "#b6dcff"]);
+  const LUT_VISIB   = buildRamp(["#070b11", "#11332c", "#1f735e", "#56d39c", "#d6f9e2"]);
+
+  /* ---------- Bilingual Dictionary ---------- */
   const I18N = {
     en: {
       htmlLang: "en",
-      title: "AnViF · Framewise Opacity Viewer",
-      brandTag: "/ DEMO",
-      navAria: "Page navigation",
-      navMorph: "Vessel Morphology",
-      navResults: "Data & Metrics",
-      heroTitle: "Compare two cerebral DSA sequences,<br>frame by frame.",
-      heroLead: "Drag the divider to inspect each angiogram alongside its continuous vessel opacity score.",
-      heroProv: "Continuous framewise scores inside the final AnViF vessel tree · 5 cases / 8 frames each",
-      goalText: "Interactive demo on five precomputed DIAS and DSCA sequences · For research use only. Full code will be released upon publication.",
-      pseudoLink: "Pseudocode ↗",
-      repoLink: "GitHub ↗",
-      transportAria: "Shared playback controls",
-      prevAria: "Previous frame",
-      nextAria: "Next frame",
-      playPause: "Ⅱ  Pause",
-      playStart: "▷  Play",
-      playPauseAria: "Pause playback",
-      playStartAria: "Loop playback",
-      lblSpeed: "Speed",
+      title: "AnViF · Shared Anatomy & Dynamic Visibility Factorization",
+      brandTag: "PROJECT & LIVE LAB",
+      navShowcase: "Dynamic Showcase",
+      navWorkbench: "Dual-Sequence Lab",
+      navPaper: "Method & Results",
+      navMorph: "Morphology Atlas →",
+      heroEyebrow: "CEREBRAL DSA · LABEL-FREE S ⊙ Vₜ FACTORIZATION",
+      heroTitle: "Shared Anatomy and Dynamic Visibility Factorization for Label-Free Cerebral DSA Segmentation",
+      heroLead: "Directly from unannotated angiographic sequences, <strong>AnViF</strong> decouples a stationary vascular envelope <strong>S</strong> from transient contrast bolus visibility <strong>V<sub>t</sub></strong> (<strong>q<sub>t</sub> = S ⊙ V<sub>t</sub></strong>)—recovering both native-resolution vessel trees and unthresholded framewise opacity maps.",
+      ctaShowcase: "▶ Interactive Supplementary Lab",
+      ctaWorkbench: "⇄ Dual-Sequence 16-bit Workbench",
+      ctaMorph: "⑂ Bifurcation & Morphology Explorer",
+      ctaPseudo: "Pseudocode ↗",
+      ctaRepo: "GitHub ↗",
+      kpi1Title: "Strongest Label-Free Accuracy",
+      kpi1Desc: "DIAS20 / DSCA44 3-seed union Dice (+8.97 / +14.31 pp over DeNVeR) while running 7.0–8.5× faster.",
+      kpi2Title: "Zero Proximal Trunk Dropout",
+      kpi2Desc: "Preserves wide arterial trunks (d > 6 px) where cross-cohort nnU-Net v2 drops to 88.9% on DIAS20.",
+      kpi3Title: "Consensus-Distilled Student",
+      kpi3Desc: "Label-free 8-frame 2D U-Net + Stage 3 verification in 0.68 GiB VRAM within ~2.45 pp Dice of full TTO.",
+      kpi4Title: "Clinical Bolus-Timing Fidelity",
+      kpi4Desc: "29/30 (96.7%) exact ICA→M1 peak-frame matches on external 4 fps clinical DICOMs without intensity saturation.",
+      scEyebrow: "INTERACTIVE SUPPLEMENTARY SHOWCASE · REAL-TIME CANVAS",
+      scHeading: "Bolus Wavefront, Clutter Rejection & Physics Factorization",
+      scSub: "Explore the visual demonstrations from our supplementary videos directly on interactive pixel canvases—switch color encodings, drag the 2× distal microvascular ROI box, or click any bolus timepoint.",
+      tabLblWave: "Wavefront & 2× Microvascular Replay",
+      tabLblClutter: "Single-Frame Clutter vs. Dual-ROI Transit",
+      tabLblFactor: "S ⊙ Vₜ Factorization vs. Saturating Prior",
+      playPause: "Ⅱ Pause",
+      playStart: "▷ Play",
+      scCaseLbl: "Sequence",
+      scRenderLbl: "Encoding",
+      encWave: "First-arrival wavefront × qₜ",
+      encOverlay: "DSA + cyan mask & tree memory",
+      encRainbow: "Continuous spectrum qₜ (0–1)",
+      encPeak: "Peak-opacity frame × qₜ",
+      scResetRoi: "↺ Reset 2× ROI",
+      wvCol1Title: "1 · DSA Input Iₜ (Drag Gold 2× Box)",
+      wvCol1Sub: "Fixed sequence window",
+      wvDragHint: "Drag gold box to inspect 2×",
+      wvCol2Title: "2 · Dynamic Vessel Readout",
+      wvCol2Sub: "Verified AnViF vascular tree",
+      wvCol3Title: "3 · 2× Distal Microvascular Replay",
+      wvCol3Sub: "Synchronized cortical zoom",
+      wvZoomChip: "2× Matched Cortical Crop",
+      wvLegTitle: "First-detection frame (qₜ ≥ 0.5):",
+      wvLegNote: "Hue marks earliest arrival frame; brightness tracks continuous opacity qₜ (slate = rest of predicted tree).",
+      wvTreeMean: v => `Tree mean qₜ: ${v}`,
+      clCol1Title: "1 · Native DSA Frame Iₜ",
+      clCol1Sub: "Proximal (P) & Distal (D) ROIs",
+      clCol2Title: "2 · Single-Frame Contrast SNR",
+      clCol2Sub: "(μₜ − Iₜ)₊ / 6σₜ · frame stats only",
+      clCol3Title: "3 · AnViF Dynamic Opacity Qₜ",
+      clCol3Sub: "Identical [0, 1] LUT · verified tree",
+      clSigma: s => `Frame noise σₜ = ${s.toFixed(1)} (MAD)`,
+      clClutter: p => `Off-tree SNR ≥ 0.5: ${p.toFixed(1)}% of FOV`,
+      clClean: "Off-tree clutter: 0.0% (same scale)",
+      clChartTitle: "Synchronized Proximal Trunk vs. Distal Cortical Bolus Progression (Click any frame t = 1…8)",
+      fc1Title: "DSA Input Iₜ",
+      fc2Title: "Warm-Start Tₜ",
+      fc2Sub: "Saturates early",
+      fc3Title: "Shared Anatomy S",
+      fc3Sub: "Time-invariant",
+      fc4Title: "Visibility Vₜ",
+      fc5Title: "Opacity qₜ",
+      fcChartTitle: "Why Factorization Matters: Unfactorized Prior Tₜ Clips to ~1.0, Whereas qₜ = S ⊙ Vₜ Preserves True Bolus Waveform",
+      fcTeachBadge: "--■-- Warm-start Tₜ (saturates)",
+      fcAnvifBadge: "● AnViF qₜ = S ⊙ Vₜ",
+      fcRoiDist: "ROI: Distal Cortical (D)",
+      fcRoiProx: "ROI: Proximal Trunk (P)",
+      wbEyebrow: "NATIVE-RESOLUTION WORKBENCH · 5 CASES · 16-BIT EXPORT",
+      wbHeading: "Side-by-Side Framewise Opacity Inspector",
+      wbSub: "Compare any two native-resolution DIAS and DSCA sequences synchronously. Drag the split curtain, switch among five live radiological color LUTs, inspect 1-px cortical branches with the 2.5× hover loupe, or download untouched 16-bit score PNGs.",
+      lblLut: "Palette",
+      lutBiolum: "Bioluminescent Teal-Gold",
+      lutWave: "First-Arrival Wavefront",
+      lutOverlay: "DSA + Cyan Score Overlay",
+      lutRainbow: "Spectrum Rainbow (0–1)",
+      lutGray: "Linear Grayscale (0–1)",
       lblMode: "View",
-      modeCurtain: "Split curtain",
-      modeOriginal: "Raw angiogram",
-      modeScore: "Score map",
-      lblGain: "Display gain",
+      modeCurtainH: "Horizontal curtain",
+      modeCurtainV: "Vertical curtain",
+      modeScore: "Full score / LUT",
+      modeOrig: "Full raw angiogram",
+      lblGain: "Gain",
       gainRaw: "×1 raw",
+      lblSpeed: "Speed",
+      loupeBtn: "🔍 2.5× Loupe",
       reset: "Center split",
-      swap: "Swap top / bottom",
-      lblTimeline: "Shared timeline",
-      lblTimelineSub: "Sequences align by saved frame index only",
-      shortcutsHint: "Space Play / Pause <i>·</i> ← → Step frames <i>·</i> Drag vertically to move divider",
+      swap: "Swap sides",
+      lblTimeline: "Shared frame timeline",
+      lblTimelineSub: "Sequences align by saved frame index · Palette & gain apply to display only (16-bit PNG preserves raw values)",
+      shortcutsHint: "Space Play/Pause · ← → Step frames · Drag on canvas to move curtain · L Toggle 2.5× Loupe",
       speedHint: "1× playback is 350 ms per frame.",
       loadingHint: "Loading sequence data…",
-      loadError: "Failed to load sequence data. Open via the hosted site or run a local HTTP server (e.g. python -m http.server -d docs 8000).",
+      loadError: "Failed to load sequence data. Open via the hosted site or run: python -m http.server -d docs 8000",
       fullscreenError: "Fullscreen mode is unavailable in this browser.",
-      explainerTitle: "Framewise opacity score",
-      gainLegend1: "×1 raw: scores 0–1 map linearly from black to white.",
-      gainLegendN: g => `×${g} display: scores 0–${1 / g} map from black to white; higher values saturate to white.`,
-      explainerTail: "Gain applies to display only; statistics and 16-bit downloads preserve raw scores.",
-      pairAria: "Side-by-side sequence comparison",
-      resultsTitle: "Data & Metrics",
-      resultsDesc: "Each panel displays continuous model scores restricted to the final AnViF vessel tree (zero outside). Scores are uncalibrated. Table Dice evaluates the temporal union of thresholded frame masks against each sequence's native reference annotation using a threshold sweep; these five curated cases do not represent cohort-wide benchmark means.",
-      tableCaption: "AnViF · Five curated DIAS and DSCA examples",
-      thSeq: "Sequence",
-      thRes: "Native resolution",
-      thThr: "Display threshold",
-      thDice: "Sequence-union Dice",
-      note1Title: "Framewise opacity score",
-      note1Body: "Starts from the primary branch score and incorporates positive gains from the quadratic-background supplementary branch weighted by local weak-signal evidence. Sparklines track the mean score inside the final vessel tree.",
-      note2Title: "Frame index & timing",
-      note2Body: "Both sequences play synchronously by saved frame index rather than physical acquisition timestamp. Pause on any frame to inspect vascular branches side by side.",
-      note3Title: "Native-resolution export",
-      note3Body: "Interactive display multiplies scores by the selected visual gain for 8-bit rendering. The download button fetches the untouched 16-bit grayscale PNG for the current frame.",
-      footerLabel: "AnViF · Framewise Opacity Viewer",
-      backTop: "Back to top",
-      seqSub: n => `Framewise opacity · ${n} frames`,
-      offlineTag: "Linear scale 0–1",
-      cardSub: "In-tree opacity score",
+      seqSub: n => `${n} frames`,
       metricLabel: "Union Dice",
       fullOpen: "Fullscreen",
       fullExit: "Exit",
-      fullAria: "Toggle fullscreen",
-      splitLabel: "Divider",
-      download: "Download 16-bit score PNG",
+      splitLabel: "Curtain divider",
+      download: "⬇ 16-bit score PNG",
       downloading: "Downloading…",
       statsLabel: "Mean in-tree score",
-      sparkAria: "Mean framewise opacity inside the final vessel tree (0 to 1)",
-      selectAria: letter => `Select sequence ${letter}`,
-      canvasAria: label => `${label} raw angiogram and framewise opacity score`,
-      dimText: (w, h, n) => `${w} × ${h} · ${n} frames`,
-      thumbAria: (label, k) => `${label} frame ${k}`,
-      tagCurtainNormal: "Top Score  /  Bottom Raw",
-      tagCurtainSwapped: "Top Raw  /  Bottom Score",
-      tagScore: "Opacity score",
-      tagRaw: "Raw angiogram"
+      dimText: (w, h, n) => `${w} × ${h} px · ${n} frames`,
+      tagCHNormal: "Top LUT  /  Bottom Raw",
+      tagCHSwap: "Top Raw  /  Bottom LUT",
+      tagCVNormal: "Left LUT  |  Right Raw",
+      tagCVSwap: "Left Raw  |  Right LUT",
+      tagScore: "Opacity readout",
+      tagRaw: "Raw angiogram",
+      mthEyebrow: "PHYSICS-ALIGNED ARCHITECTURE",
+      mthTitle: "Anatomy–Visibility Factorization & Self-Calibrated Readout",
+      mthSub: "Under logarithmic X-ray attenuation (Iₜ ≈ Bₜ − A qₜ), AnViF keeps vascular anatomy stationary in shared coordinates (S) while modeling contrast passage through bounded visibility fields (Vₜ ∈ [0, 1]).",
+      fig1Cap: "<strong>Figure 1 · Overview of AnViF.</strong> <strong>(a)</strong> Shared anatomy <em>S</em> and framewise visibility <em>V<sub>t</sub></em> jointly recover a static sequence-union vessel mask and dynamic opacity <em>q<sub>t</sub> = S ⊙ V<sub>t</sub></em>. <strong>(b)</strong> Evidence-gated asymmetric anchoring relaxes prior stiffness in uncertain zones to recover faint distal branches. <strong>(c)</strong> Native-resolution dual-branch refinement and monotone dilution compensation restore attenuated thin vessels. <strong>(d)</strong> Sequence-local HGB rescoring, boundary-arc threshold calibration, and bolus-consistent tree verification suppress skull-base clutter without target-domain tuning.",
+      resEyebrow: "QUANTITATIVE BENCHMARKS · 3-SEED COHORT EVALUATION",
+      resTitle: "Native-Resolution Performance on DIAS20 & DSCA44",
+      resSub: "Evaluated at native spatial resolution across DIAS20 (20 sequences, 800×800) and DSCA44 (44 sequences from 14 patients, 472×512 to 1232×1232), averaged over seeds 42, 142, and 242 on an NVIDIA RTX 4090 GPU.",
+      bThMethod: "Method",
+      bThTrack: "Supervision / Track",
+      bThDias: "DIAS20 Dice / clDice",
+      bThDsca: "DSCA44 Dice / clDice",
+      bThTrunk: "Wide-Trunk Recall (DIAS / DSCA)",
+      bThTime: "RTX 4090 Latency",
+      trFilter: "Label-free filter",
+      trSsl: "Coronary SSL transfer",
+      trDenver: "Label-free flow TTO",
+      trAnvif: "Label-free S ⊙ Vₜ TTO",
+      trStudent: "Label-free 8-frame student",
+      trSup: "Cross-cohort supervised (DIAS20†)",
+      benchNote: "*DeNVeR timing excludes reused RAFT optical-flow preprocessing. †Cross-cohort zero-shot transfer (DSCA144 → DIAS20); DSCA44 column for nnU-Net v2 reflects in-domain supervised training on DSCA144.",
+      fig2Cap: "<strong>Figure 2 · Quantile-stratified qualitative comparison.</strong> Cohort-median (<strong>a</strong> DIAS s47, <strong>b</strong> DSCA 042) and challenging 10th-percentile (<strong>c</strong> DIAS s44 skull-base clutter, <strong>d</strong> 512×512 DSCA 022) cases. White = TP, magenta = FP, cyan = FN. Click figure to zoom.",
+      fig3Cap: "<strong>Figure 3 · Vessel caliber & topological integrity.</strong> <strong>(a)</strong> Thin-vessel centerline recall (<em>d</em> ≤ 3 px). <strong>(b)</strong> Wide-trunk recall (<em>d</em> > 6 px), highlighting cross-cohort supervised trunk dropout (< 90% in red) vs. AnViF (99.0% / 99.2%). <strong>(c)</strong> Component-count error |Δβ₀| (log scale, lower is better).",
+      mbTitle: "Interactive Vessel Bifurcation Topology & Provisional Labeling",
+      mbDesc: "Inspect skeletonized vessel trees segment by segment across all 8 frames—click any centerline between junctions to measure projected lumen width, arc length, provisional arterial territory (ICA / ACA / MCA / ECA), and framewise coverage bars, or export the complete segment table as CSV.",
+      mbTag1: "322–590 Skeleton Segments / Case",
+      mbTag2: "8-Frame Coverage Histograms",
+      mbTag3: "Interactive Territory Filter & CSV Export",
+      mbBtn: "Open Morphology Explorer →",
+      curEyebrow: "WORKBENCH CASE PROVENANCE & CITATION",
+      resultsTitle: "Curated Workbench Examples & Research Scope",
+      resultsDesc: "Each panel in the Dual-Sequence Workbench displays continuous model scores restricted to the final AnViF vessel tree (zero outside). Scores are uncalibrated. Table Dice below evaluates the temporal union of thresholded frame masks on these five curated examples using a display threshold sweep and does not represent cohort-wide benchmark means.",
+      thSeq: "Sequence",
+      thRes: "Native resolution",
+      thThr: "Display threshold",
+      thDice: "Curated sequence-union Dice",
+      note1Title: "Framewise opacity score",
+      note1Body: "Combines the primary native-resolution branch score with positive weak-evidence-weighted gains from the quadratic-background supplementary branch inside the verified AnViF vascular tree.",
+      note2Title: "Datasets & compliance",
+      note2Body: "Visual examples derive strictly from public DIAS (MedIA 2024) and DSCA (IEEE TMI 2025) benchmarks under their respective academic licenses. No external clinical DICOM images are included.",
+      note3Title: "Native 16-bit score export",
+      note3Body: "Interactive palettes and display gain (×1–×8) affect 8-bit screen rendering only. Clicking Download fetches the untouched native-resolution 16-bit grayscale score PNG.",
+      copyBib: "Copy BibTeX",
+      copiedBib: "✓ Copied",
+      footerLabel: "AnViF · Shared Anatomy & Dynamic Visibility Factorization · For Academic Research Only",
+      footMorph: "Morphology Atlas",
+      backTop: "Back to top ↑"
     },
     zh: {
       htmlLang: "zh-CN",
-      title: "AnViF · 双序列逐帧显影分数",
-      brandTag: "/ 在线演示",
-      navAria: "页面导航",
-      navMorph: "血管形态与分段",
-      navResults: "数据与指标",
-      heroTitle: "两条造影序列，<br>同屏比较显影分数。",
-      heroLead: "移动分界，观察每一帧造影原图与连续显影分数。",
-      heroProv: "AnViF 最终血管树内的连续分数 · 5 个病例 / 各 8 帧",
-      goalText: "五例预计算研究演示 · 仅供科研使用。正式代码将在论文发表后公开。",
-      pseudoLink: "算法伪代码 ↗",
-      repoLink: "GitHub ↗",
-      transportAria: "共享播放控制",
-      prevAria: "上一帧",
-      nextAria: "下一帧",
-      playPause: "Ⅱ  暂停",
-      playStart: "▷  播放",
-      playPauseAria: "暂停播放",
-      playStartAria: "循环播放",
-      lblSpeed: "播放速度",
-      lblMode: "显示",
-      modeCurtain: "上下拉幕",
-      modeOriginal: "完整原图",
-      modeScore: "完整分数图",
-      lblGain: "分数显示增益",
+      title: "AnViF · 共享解剖结构与动态显影分解",
+      brandTag: "项目主页与交互观片台",
+      navShowcase: "补充视频交互展",
+      navWorkbench: "双序列观片台",
+      navPaper: "方法与定量结果",
+      navMorph: "血管形态图谱 →",
+      heroEyebrow: "脑血管 DSA · 无标注 S ⊙ Vₜ 物理分解",
+      heroTitle: "AnViF：面向脑血管数字减影造影无标注血管分割的共享解剖与动态显影分解",
+      heroLead: "无需任何目标域人工标注，<strong>AnViF</strong> 直接从原始 DSA 序列中解耦静止解剖结构包络 <strong>S</strong> 与瞬态造影剂显影场 <strong>V<sub>t</sub></strong>（<strong>q<sub>t</sub> = S ⊙ V<sub>t</sub></strong>），同时恢复原生分辨率完整血管树与零阈值逐帧连续显影图。",
+      ctaShowcase: "▶ 补充视频高光交互沙盒",
+      ctaWorkbench: "⇄ 双序列 16 位观片工作台",
+      ctaMorph: "⑂ 血管分叉拓扑与分段检查器",
+      ctaPseudo: "算法伪代码 ↗",
+      ctaRepo: "GitHub 仓库 ↗",
+      kpi1Title: "无标注轨道最优分割精度",
+      kpi1Desc: "DIAS20 / DSCA44 三种子并集 Dice 达 0.7562 / 0.7855（领先 DeNVeR +8.97 / +14.31 pp），提速 7.0–8.5×。",
+      kpi2Title: "避免跨中心粗主干脱落",
+      kpi2Desc: "近端粗主干（d > 6 px）召回率保持 99.0% / 99.2%，显著优于跨中心 nnU-Net v2 在 DIAS20 上的 88.9%。",
+      kpi3Title: "无标注共识蒸馏双轨推理",
+      kpi3Desc: "蒸馏 8 帧 2D U-Net + Stage 3 校验仅需 0.68 GiB 显存，单序列 0.80 s / 1.31 s（提速 178–236×）。",
+      kpi4Title: "临床血流达峰时间高保真",
+      kpi4Desc: "在 30 例外部 4 fps 临床序列上复现 ICA→M1 达峰差 ΔTTP 达 0.008 s MAE，29/30（96.7%）帧精确匹配。",
+      scEyebrow: "补充视频高光交互实验室 · 实时像素级 CANVAS",
+      scHeading: "造影波前推进、单帧杂波抑制与物理分解透视",
+      scSub: "将补充视频中最具视觉表现力的三组实验直接转化为网页实时 Canvas 交互：自由切换波前光谱色与荧光青叠加、拖动金框检视 2× 皮质细支慢放、点击时间点对照近/远端双 ROI 充盈曲线。",
+      tabLblWave: "波前光谱与 2× 远端微血管重放",
+      tabLblClutter: "单帧信噪比杂波 vs. 双 ROI 达峰曲线",
+      tabLblFactor: "S ⊙ Vₜ 物理分解 vs. 先验饱和诊断",
+      playPause: "Ⅱ 暂停",
+      playStart: "▷ 播放",
+      scCaseLbl: "当前病例",
+      scRenderLbl: "着色模式",
+      encWave: "首次检出波前色 × 实时 qₜ",
+      encOverlay: "造影原图 + 荧光青掩膜与全树记忆",
+      encRainbow: "连续光谱伪彩 qₜ (0–1)",
+      encPeak: "达峰帧号着色 × 实时 qₜ",
+      scResetRoi: "↺ 复位 2× 取景框",
+      wvCol1Title: "1 · 造影原图 Iₜ（可拖动金色 2× 框）",
+      wvCol1Sub: "序列统一灰度窗",
+      wvDragHint: "拖动金框任意检视 2× 细支",
+      wvCol2Title: "2 · 动态血管显影读出",
+      wvCol2Sub: "AnViF 验证血管树内",
+      wvCol3Title: "3 · 2× 远端皮质微血管放大",
+      wvCol3Sub: "同坐标同步放大",
+      wvZoomChip: "2× 远端细支同步裁剪",
+      wvLegTitle: "首次检出帧号（qₜ ≥ 0.5）：",
+      wvLegNote: "色相编码像素首次进入掩膜的帧号；亮度实时跟随连续显影 qₜ（灰蓝色为预测血管树其余分支）。",
+      wvTreeMean: v => `树内均值 qₜ: ${v}`,
+      clCol1Title: "1 · 原生 DSA 帧 Iₜ",
+      clCol1Sub: "近端主干 (P) 与远端皮质支 (D)",
+      clCol2Title: "2 · 单帧原始对比度信噪比 SNR",
+      clCol2Sub: "(μₜ − Iₜ)₊ / 6σₜ · 仅帧自身统计",
+      clCol3Title: "3 · AnViF 连续动态显影 Qₜ",
+      clCol3Sub: "与面板 2 同一 [0, 1] 色阶 · 树外置零",
+      clSigma: s => `帧背景噪声 σₜ = ${s.toFixed(1)} (MAD)`,
+      clClutter: p => `树外杂波 (SNR ≥ 0.5): 占 FOV ${p.toFixed(1)}%`,
+      clClean: "树外伪影杂波: 0.0%（同一色阶）",
+      clChartTitle: "近端主干 (P) 与远端皮质支 (D) 同步充盈轨迹（点击任意帧 t = 1…8 跳转）",
+      fc1Title: "造影输入 Iₜ",
+      fc2Title: "热启动先验 Tₜ",
+      fc2Sub: "早期即饱和至 1",
+      fc3Title: "共享解剖结构 S",
+      fc3Sub: "跨帧静止不变",
+      fc4Title: "动态显影场 Vₜ",
+      fc5Title: "乘积显影 qₜ",
+      fcChartTitle: "为什么要做乘积分解：未分解先验 Tₜ 迅速削顶饱和为 1.0，而 qₜ = S ⊙ Vₜ 完整保留真实血流波形",
+      fcTeachBadge: "--■-- 热启动先验 Tₜ（迅速饱和）",
+      fcAnvifBadge: "● AnViF 分解显影 qₜ = S ⊙ Vₜ",
+      fcRoiDist: "当前曲线: 远端皮质支 (D)",
+      fcRoiProx: "当前曲线: 近端颈内主干 (P)",
+      wbEyebrow: "原生分辨率双序列工作台 · 5 例精选 · 16 位无损导出",
+      wbHeading: "双序列同屏逐帧显影检验台",
+      wbSub: "任选两例原生分辨率 DIAS / DSCA 序列同步比对。支持上下/左右分界拉幕、五种放射科伪彩与波前叠加实时切换、鼠标悬停 2.5× 放大镜检视微细血管，以及按需下载原尺寸 16 位灰度分数 PNG。",
+      lblLut: "配色",
+      lutBiolum: "暗室荧光青金 (0–1)",
+      lutWave: "首次显影波前光谱",
+      lutOverlay: "原图 + 荧光青连续叠加",
+      lutRainbow: "连续彩虹光谱 (0–1)",
+      lutGray: "经典线性灰阶 (0–1)",
+      lblMode: "视图",
+      modeCurtainH: "上下拉幕对比",
+      modeCurtainV: "左右拉幕对比",
+      modeScore: "完整显影图",
+      modeOrig: "完整造影原图",
+      lblGain: "显示增益",
       gainRaw: "×1 原值",
-      reset: "分界线归中",
-      swap: "互换上下",
-      lblTimeline: "共享时间轴",
-      lblTimelineSub: "两条序列按各自保存的帧序号同步",
-      shortcutsHint: "空格 播放 / 暂停 <i>·</i> ← → 逐帧 <i>·</i> 上下移动鼠标或滑动手指调整分界",
-      speedHint: "1× 演示速度为每帧 350 毫秒。",
+      lblSpeed: "速度",
+      loupeBtn: "🔍 2.5× 放大镜",
+      reset: "分界归中",
+      swap: "互换两侧",
+      lblTimeline: "共享帧时间轴",
+      lblTimelineSub: "两序列按保存帧号同步 · 配色与增益仅作用于屏幕显示（16 位 PNG 下载保留原始浮点映射值）",
+      shortcutsHint: "空格 播放/暂停 · ← → 逐帧切换 · 在画布拖动调整分界线 · L 键开启/关闭 2.5× 放大镜",
+      speedHint: "1× 播放速度为每帧 350 毫秒。",
       loadingHint: "正在加载序列数据…",
-      loadError: "读取影像数据失败。请通过在线页面访问，或在本地运行静态服务（如 python -m http.server -d docs 8000）。",
+      loadError: "读取影像数据失败。请通过在线页面访问，或在本地运行 python -m http.server -d docs 8000。",
       fullscreenError: "当前浏览器无法打开全屏视图。",
-      explainerTitle: "逐帧显影分数",
-      gainLegend1: "×1 原值：分数 0–1 映射为黑至白。",
-      gainLegendN: g => `×${g} 显示：分数 0–${1 / g} 映射为黑至白，更高分数显示为白色。`,
-      explainerTail: "两例共用增益，读数与 16 位下载保留原值。",
-      pairAria: "双序列同屏",
-      resultsTitle: "数据与指标",
-      resultsDesc: "图中显示最终血管树内的连续模型分数，树外置零。该分数未经概率校准。表中的 Dice 来自最终血管树内按阈值生成的逐帧掩膜并集，与序列参考标注比较。展示阈值取自阈值扫描，所列 Dice 仅描述这五个精选病例，不能代表整个测试集的表现。",
-      tableCaption: "AnViF · DIAS 与 DSCA 精选病例",
-      thSeq: "序列",
-      thRes: "原始分辨率",
-      thThr: "显影阈值",
-      thDice: "序列并集 Dice",
-      note1Title: "逐帧显影分数",
-      note1Body: "以主分支分数为基线，仅当补充分支分数更高时，按该像素的弱证据权重加入分差。曲线显示最终血管树内的平均分数。",
-      note2Title: "帧序与时间",
-      note2Body: "两例按帧号同步放映，不代表相同物理采集时刻。可暂停在同一帧，逐幅核对血管区域。",
-      note3Title: "原尺寸输出",
-      note3Body: "预览将分数乘以显示增益，再映射到 8 位灰度。下载按钮按需获取原尺寸 16 位灰度 PNG。",
-      footerLabel: "AnViF · 逐帧显影分数",
-      backTop: "回到顶部",
-      seqSub: n => `逐帧显影 · ${n} 帧`,
-      offlineTag: "固定灰度 0–1",
-      cardSub: "树内显影分数",
-      metricLabel: "掩膜并集 Dice",
+      seqSub: n => `${n} 帧`,
+      metricLabel: "并集 Dice",
       fullOpen: "全屏",
       fullExit: "退出",
-      fullAria: "切换全屏",
       splitLabel: "分界位置",
-      download: "下载本帧 16 位分数图",
+      download: "⬇ 下载本帧 16 位 PNG",
       downloading: "正在下载…",
       statsLabel: "树内平均分数",
-      sparkAria: "逐帧最终血管树内平均显影分数，范围 0 至 1",
-      selectAria: letter => "选择病例 " + letter,
-      canvasAria: label => label + " 原图与逐帧显影分数",
-      dimText: (w, h, n) => `${w} × ${h} · ${n} 帧`,
-      thumbAria: (label, k) => `${label} 第 ${k} 帧`,
-      tagCurtainNormal: "上 分数  /  下 原图",
-      tagCurtainSwapped: "上 原图  /  下 分数",
-      tagScore: "显影分数",
-      tagRaw: "造影原图"
+      dimText: (w, h, n) => `${w} × ${h} px · ${n} 帧`,
+      tagCHNormal: "上 显影  /  下 原图",
+      tagCHSwap: "上 原图  /  下 显影",
+      tagCVNormal: "左 显影  |  右 原图",
+      tagCVSwap: "左 原图  |  右 显影",
+      tagScore: "显影分数读出",
+      tagRaw: "造影原图",
+      mthEyebrow: "对齐造影物理的三阶段架构",
+      mthTitle: "共享解剖—动态显影分解与自校准连通树读出",
+      mthSub: "在对数 X 射线衰减模型（Iₜ ≈ Bₜ − A qₜ）下，AnViF 在共享静止坐标系中估计血管解剖结构 S，并用有界显影场 Vₜ ∈ [0, 1] 刻画造影剂推进过程。",
+      fig1Cap: "<strong>图 1 · AnViF 整体框架。</strong> <strong>(a)</strong> 共享解剖 <em>S</em> 与逐帧显影 <em>V<sub>t</sub></em> 联合恢复静态序列并集掩膜与动态显影分数 <em>q<sub>t</sub> = S ⊙ V<sub>t</sub></em>。<strong>(b)</strong> 证据门控非对称锚定在不确定区域放松先验刚度以恢复微弱远端分支。<strong>(c)</strong> 原生分辨率双分支精修与单调稀释补偿增强细血管弱衰减信号。<strong>(d)</strong> 序列局部 HGB 重评分、边界弧伪影自校准阈值与血流一致连通树验证，无需目标域调参即可抑制颅底伪影。",
+      resEyebrow: "定量基准对比 · 三随机种子队列均值",
+      resTitle: "DIAS20 与 DSCA44 原生分辨率分割性能",
+      resSub: "在 DIAS20（20 条测试序列，800×800）与 DSCA44（14 例患者 44 条测试序列，472×512 至 1232×1232）上按原生分辨率评估序列并集掩膜（种子 42/142/242 均值，单张 RTX 4090 测速）。",
+      bThMethod: "方法",
+      bThTrack: "监督设定 / 部署轨道",
+      bThDias: "DIAS20 Dice / clDice",
+      bThDsca: "DSCA44 Dice / clDice",
+      bThTrunk: "粗主干召回率 (DIAS / DSCA)",
+      bThTime: "RTX 4090 单序列耗时",
+      trFilter: "无学习血管滤波",
+      trSsl: "冠脉自监督迁移",
+      trDenver: "无标注光流形变 TTO",
+      trAnvif: "无标注 S ⊙ Vₜ 测试时优化",
+      trStudent: "无标注共识蒸馏 8 帧学生",
+      trSup: "跨中心全监督迁移 (DIAS20†)",
+      benchNote: "*DeNVeR 耗时不含复用的 RAFT 光流预处理。†跨中心零样本迁移（DSCA144 → DIAS20）；nnU-Net v2 在 DSCA44 列为同域全监督结果。",
+      fig2Cap: "<strong>图 2 · 分位数分层定性分割对比。</strong> 队列中位数病例（<strong>a</strong> DIAS s47、<strong>b</strong> DSCA 042）与高难度第 10 百分位病例（<strong>c</strong> 颅底伪影严重的 DIAS s44、<strong>d</strong> 512×512 低分辨率 DSCA 022）。白色为 TP，品红为 FP，青色为 FN。点击图片可放大检视。",
+      fig3Cap: "<strong>图 3 · 血管管径分层召回率与拓扑连通性。</strong> <strong>(a)</strong> 远端细血管（<em>d</em> ≤ 3 px）中心线召回率。<strong>(b)</strong> 近端粗主干（<em>d</em> > 6 px）召回率，红色标出跨中心监督模型在 DIAS20 上 < 90% 的主干脱落，而 AnViF 保持 99.0% / 99.2%。<strong>(c)</strong> 8 连通分量误差 |Δβ₀|（对数坐标，越低越好）。",
+      mbTitle: "交互式血管分叉拓扑与解剖初标检查器",
+      mbDesc: "逐段检视 8 帧血管树中心线骨架——点击任意两个分叉节点之间的中心线，即可查看投影管径宽度、弧长、供血系统初标（ICA / ACA / MCA / ECA）与 8 帧显影覆盖率柱状图，并支持一键导出全部分段 CSV 表。",
+      mbTag1: "每例 322–590 条骨架分段",
+      mbTag2: "8 帧中心线覆盖率直方图",
+      mbTag3: "供血区筛选与本地命名导出",
+      mbBtn: "打开血管形态图谱 →",
+      curEyebrow: "观片台病例溯源与引用说明",
+      resultsTitle: "五例观片台精选数据与科研使用边界",
+      resultsDesc: "双序列工作台展示限制在最终 AnViF 血管树内的连续模型分数（树外严格置零），分数未经概率校准。下表所列 Dice 为这五例精选演示病例在展示阈值扫描下的序列并集结果，不代表测试集整体均值。",
+      thSeq: "序列",
+      thRes: "原始分辨率",
+      thThr: "显影展示阈值",
+      thDice: "精选单序列并集 Dice",
+      note1Title: "逐帧连续显影分数",
+      note1Body: "以原生分辨率主分支分数为基准，在最终血管树内融合二次背景补充分支在弱信号像素上的正向增益。",
+      note2Title: "公开数据集与合规性",
+      note2Body: "所有网页可视化影像均来自公开基准 DIAS（MedIA 2024）与 DSCA（IEEE TMI 2025），受原数据集学术许可约束；不包含任何外部临床 DICOM 数据。",
+      note3Title: "原生 16 位无损导出",
+      note3Body: "伪彩配色与显示增益（×1–×8）仅用于浏览器 8 位渲染；点击下载按钮将直接获取未经拉伸的原尺寸 16 位灰度分数 PNG。",
+      copyBib: "复制 BibTeX",
+      copiedBib: "✓ 已复制",
+      footerLabel: "AnViF · 共享解剖与动态显影分解 · 仅供学术研究使用",
+      footMorph: "血管形态图谱",
+      backTop: "回到顶部 ↑"
     }
   };
 
@@ -455,116 +1237,642 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify
 
   let lang = detectLang();
   const T = () => I18N[lang];
+
+  /* ---------- Image Decode & Grayscale Pixel Extraction Helpers ---------- */
+  const imgPromiseCache = new Map();
+  const grayBytesCache = new Map();
+  const rgbBytesCache = new Map();
+
+  function loadImg(src) {
+    if (!imgPromiseCache.has(src)) {
+      const im = new Image();
+      im.decoding = "async";
+      im.src = src;
+      imgPromiseCache.set(src, im.decode().then(() => im));
+    }
+    return imgPromiseCache.get(src);
+  }
+
+  async function getGrayBytes(src) {
+    if (grayBytesCache.has(src)) return grayBytesCache.get(src);
+    const im = await loadImg(src);
+    const c = document.createElement("canvas");
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const cx = c.getContext("2d", { willReadFrequently: true });
+    cx.drawImage(im, 0, 0);
+    const rgba = cx.getImageData(0, 0, c.width, c.height).data;
+    const g = new Uint8Array(c.width * c.height);
+    for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = rgba[j];
+    const res = { w: c.width, h: c.height, data: g };
+    grayBytesCache.set(src, res);
+    return res;
+  }
+
+  async function getRgbBytes(src) {
+    if (rgbBytesCache.has(src)) return rgbBytesCache.get(src);
+    const im = await loadImg(src);
+    const c = document.createElement("canvas");
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const cx = c.getContext("2d", { willReadFrequently: true });
+    cx.drawImage(im, 0, 0);
+    const rgba = cx.getImageData(0, 0, c.width, c.height).data;
+    const res = { w: c.width, h: c.height, data: rgba };
+    rgbBytesCache.set(src, res);
+    return res;
+  }
+
+  /* =========================================================================
+   * PART 1: INTERACTIVE SUPPLEMENTARY SHOWCASE (TABS S1, S2, S3)
+   * ========================================================================= */
+  let scData = null;
+  let scTab = "wave";
+  let scCaseIdx = 1; // Default spotlight: DSCA 007 (dramatic AP ICA-MCA arbor + clutter + factorization)
+  let scEncoding = "wavefront";
+  let scFrame = 0;
+  let scPlaying = true;
+  let scTimer = null;
+  let scToken = 0;
+  let fcDistalMode = true;
+  const customRoiByCase = new Map();
+  const miniCards = [];
+
+  // Build wave swatches 1..8
+  const swWrap = $("wvSwatches");
+  WAVE_HEX.forEach((h, idx) => {
+    const i = document.createElement("i");
+    i.style.background = h;
+    i.textContent = idx + 1;
+    swWrap.append(i);
+  });
+
+  function scActiveCase() {
+    if (!scData) return null;
+    return scData.cases[scCaseIdx] || scData.cases[0];
+  }
+
+  function populateScCaseSelect() {
+    if (!scData) return;
+    const sel = $("scCaseSel");
+    const prevId = scActiveCase()?.id;
+    sel.replaceChildren();
+    scData.cases.forEach((c, idx) => {
+      if (scTab === "clutter" && !c.clutter) return;
+      if (scTab === "factor" && !c.factorization) return;
+      const viewTxt = lang === "zh" ? c.view_zh : c.view_en;
+      sel.add(new Option(`${c.label} · ${viewTxt}`, String(idx)));
+    });
+    const stillValid = Array.from(sel.options).some(o => Number(o.value) === scCaseIdx);
+    if (!stillValid && sel.options.length) scCaseIdx = Number(sel.options[0].value);
+    sel.value = String(scCaseIdx);
+    if (prevId !== scActiveCase()?.id) updateMiniSelection();
+  }
+
+  function renderPixelStage(ctx, w, h, rawG, qG, metaRgba, encoding, activeFrameIdx) {
+    const imgData = ctx.createImageData(w, h);
+    const out = imgData.data;
+    const n = w * h;
+    for (let p = 0; p < n; p++) {
+      const p4 = p * 4;
+      const qv = qG[p] / 255;
+      const inTree = metaRgba[p4 + 2] >= 128;
+
+      if (encoding === "overlay") {
+        // Fixed-window softened darkroom/clinical DSA + luminous cyan active mask (q >= 0.5) + subtle tree hint
+        const rv = rawG[p];
+        const base = Math.round(70 + 0.52 * rv);
+        if (!inTree) {
+          out[p4] = base; out[p4 + 1] = base; out[p4 + 2] = base; out[p4 + 3] = 255;
+        } else if (qv >= 0.5) {
+          const a = 0.84;
+          out[p4]     = Math.round(base * (1 - a) + 56 * a);
+          out[p4 + 1] = Math.round(base * (1 - a) + 226 * a);
+          out[p4 + 2] = Math.round(base * (1 - a) + 208 * a);
+          out[p4 + 3] = 255;
+        } else {
+          const a = 0.25 + 0.45 * qv;
+          out[p4]     = Math.round(base * (1 - a) + 54 * a);
+          out[p4 + 1] = Math.round(base * (1 - a) + 88 * a);
+          out[p4 + 2] = Math.round(base * (1 - a) + 116 * a);
+          out[p4 + 3] = 255;
+        }
+      } else if (encoding === "rainbow") {
+        if (!inTree || qv <= 0.008) {
+          out[p4] = 7; out[p4 + 1] = 11; out[p4 + 2] = 18; out[p4 + 3] = 255;
+        } else {
+          const idx3 = Math.min(255, Math.round(qv * 255)) * 3;
+          out[p4] = LUT_RAINBOW[idx3]; out[p4 + 1] = LUT_RAINBOW[idx3 + 1]; out[p4 + 2] = LUT_RAINBOW[idx3 + 2]; out[p4 + 3] = 255;
+        }
+      } else {
+        // wavefront or peak
+        if (!inTree) {
+          out[p4] = 7; out[p4 + 1] = 11; out[p4 + 2] = 18; out[p4 + 3] = 255;
+        } else {
+          const first1 = Math.round(metaRgba[p4] / 28);     // 1..8 or 0
+          const peak1  = Math.max(1, Math.min(8, Math.round(metaRgba[p4 + 1] / 28) || 1));
+          const fIdx0  = encoding === "peak" ? (peak1 - 1) : ((first1 > 0 ? first1 : peak1) - 1);
+          const notYet = encoding === "wavefront" && (first1 === 0 || (first1 - 1) > activeFrameIdx) && qv < 0.5;
+          if (notYet) {
+            // Subtle ghost vessel tree memory
+            const gLum = 0.22 + 0.35 * qv;
+            out[p4]     = Math.round(7 + 55 * gLum);
+            out[p4 + 1] = Math.round(11 + 76 * gLum);
+            out[p4 + 2] = Math.round(18 + 98 * gLum);
+            out[p4 + 3] = 255;
+          } else {
+            const col = WAVE_RGB[Math.max(0, Math.min(7, fIdx0))];
+            const lum = Math.min(1, 0.22 + 0.86 * Math.pow(qv, 0.68));
+            out[p4]     = Math.round(7 * (1 - lum) + col[0] * lum);
+            out[p4 + 1] = Math.round(11 * (1 - lum) + col[1] * lum);
+            out[p4 + 2] = Math.round(18 * (1 - lum) + col[2] * lum);
+            out[p4 + 3] = 255;
+          }
+        }
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function renderLutCanvas(ctx, grayObj, lutArr) {
+    const { w, h, data } = grayObj;
+    if (ctx.canvas.width !== w) ctx.canvas.width = w;
+    if (ctx.canvas.height !== h) ctx.canvas.height = h;
+    const img = ctx.createImageData(w, h);
+    const out = img.data;
+    for (let i = 0; i < data.length; i++) {
+      const i4 = i * 4, c3 = data[i] * 3;
+      out[i4] = lutArr[c3]; out[i4 + 1] = lutArr[c3 + 1]; out[i4 + 2] = lutArr[c3 + 2]; out[i4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function drawRoiMarker(ctx, w, h, xNorm, yNorm, colorHex, labelTxt) {
+    const x = xNorm * w, y = yNorm * h;
+    ctx.save();
+    ctx.strokeStyle = colorHex;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = "700 13px 'JetBrains Mono', monospace";
+    ctx.fillStyle = "rgba(6,10,16,0.82)";
+    ctx.fillRect(x + 11, y - 9, 18, 17);
+    ctx.fillStyle = colorHex;
+    ctx.fillText(labelTxt, x + 15, y + 4);
+    ctx.restore();
+  }
+
+  function renderSvgCurves(svgEl, seriesList, frameCount, activeIdx, onSeek) {
+    const W = 920, H = 156;
+    const gx0 = 46, gy0 = 16, gx1 = W - 24, gy1 = H - 26;
+    const ns = "http://www.w3.org/2000/svg";
+    svgEl.replaceChildren();
+
+    // Gridlines
+    [0, 0.5, 1.0].forEach(yv => {
+      const yy = gy1 - yv * (gy1 - gy0);
+      const line = document.createElementNS(ns, "line");
+      line.setAttribute("x1", gx0); line.setAttribute("x2", gx1);
+      line.setAttribute("y1", yy);  line.setAttribute("y2", yy);
+      line.setAttribute("stroke", "rgba(148,180,214,0.14)");
+      svgEl.append(line);
+      const txt = document.createElementNS(ns, "text");
+      txt.setAttribute("x", gx0 - 10); txt.setAttribute("y", yy + 4);
+      txt.setAttribute("text-anchor", "end");
+      txt.setAttribute("fill", "#7e93a8");
+      txt.setAttribute("font-size", "11");
+      txt.setAttribute("font-family", "JetBrains Mono, monospace");
+      txt.textContent = yv.toFixed(1);
+      svgEl.append(txt);
+    });
+
+    // Active frame highlight column
+    const actX = gx0 + activeIdx * (gx1 - gx0) / Math.max(1, frameCount - 1);
+    const band = document.createElementNS(ns, "rect");
+    band.setAttribute("x", actX - 14); band.setAttribute("y", gy0 - 6);
+    band.setAttribute("width", 28); band.setAttribute("height", gy1 - gy0 + 12);
+    band.setAttribute("rx", 5);
+    band.setAttribute("fill", "rgba(56,226,208,0.11)");
+    svgEl.append(band);
+
+    const vline = document.createElementNS(ns, "line");
+    vline.setAttribute("x1", actX); vline.setAttribute("x2", actX);
+    vline.setAttribute("y1", gy0 - 4); vline.setAttribute("y2", gy1);
+    vline.setAttribute("stroke", "#38e2d0");
+    vline.setAttribute("stroke-width", "1.5");
+    svgEl.append(vline);
+
+    // X ticks
+    for (let t = 0; t < frameCount; t++) {
+      const xx = gx0 + t * (gx1 - gx0) / Math.max(1, frameCount - 1);
+      const lbl = document.createElementNS(ns, "text");
+      lbl.setAttribute("x", xx); lbl.setAttribute("y", H - 7);
+      lbl.setAttribute("text-anchor", "middle");
+      lbl.setAttribute("fill", t === activeIdx ? "#38e2d0" : "#7e93a8");
+      lbl.setAttribute("font-weight", t === activeIdx ? "700" : "400");
+      lbl.setAttribute("font-size", "11");
+      lbl.setAttribute("font-family", "JetBrains Mono, monospace");
+      lbl.textContent = `t=${t + 1}`;
+      svgEl.append(lbl);
+    }
+
+    // Curves
+    for (const s of seriesList) {
+      const pts = s.values.map((v, i) => {
+        const xx = gx0 + i * (gx1 - gx0) / Math.max(1, frameCount - 1);
+        const yy = gy1 - Math.max(0, Math.min(1, v)) * (gy1 - gy0);
+        return [xx, yy];
+      });
+      const poly = document.createElementNS(ns, "polyline");
+      poly.setAttribute("fill", "none");
+      poly.setAttribute("stroke", s.color);
+      poly.setAttribute("stroke-width", s.width || "2.5");
+      if (s.dash) poly.setAttribute("stroke-dasharray", s.dash);
+      poly.setAttribute("points", pts.map(p => p.join(",")).join(" "));
+      svgEl.append(poly);
+
+      if (!s.hideDots) {
+        pts.forEach(([xx, yy], i) => {
+          const c = document.createElementNS(ns, "circle");
+          c.setAttribute("cx", xx); c.setAttribute("cy", yy);
+          c.setAttribute("r", i === activeIdx ? "5" : "3.2");
+          c.setAttribute("fill", s.color);
+          c.setAttribute("stroke", "#080d15");
+          c.setAttribute("stroke-width", "1.4");
+          svgEl.append(c);
+        });
+      }
+    }
+
+    svgEl.onclick = e => {
+      const box = svgEl.getBoundingClientRect();
+      const relX = ((e.clientX - box.left) / box.width) * W;
+      const idx = Math.round(((relX - gx0) / (gx1 - gx0)) * (frameCount - 1));
+      onSeek(Math.max(0, Math.min(frameCount - 1, idx)));
+    };
+  }
+
+  function updateMiniSelection() {
+    miniCards.forEach((mc, idx) => {
+      mc.btn.setAttribute("aria-pressed", String(idx === scCaseIdx));
+      mc.sub.textContent = lang === "zh" ? mc.c.view_zh : mc.c.view_en;
+    });
+  }
+
+  async function renderShowcaseFrame(stepIdx) {
+    if (!scData) return;
+    const token = ++scToken;
+    const activeCase = scActiveCase();
+    const maxFrames = scTab === "wave" ? 8 : activeCase.frameCount;
+    scFrame = stepIdx % maxFrames;
+
+    $("scRange").max = maxFrames - 1;
+    $("scRange").value = scFrame;
+    const dispCur = Math.min(scFrame, activeCase.frameCount - 1) + 1;
+    $("scFrameLbl").textContent = `${digits(dispCur)} / ${digits(activeCase.frameCount)}`;
+
+    try {
+      if (scTab === "wave") {
+        // Load all 4 mini-strip cases for synchronized playback + spotlight 3-panel stage
+        const jobs = scData.cases.map(async c => {
+          const ti = Math.min(scFrame, c.frameCount - 1);
+          const [rawB, qB, metaB, rawIm] = await Promise.all([
+            getGrayBytes(c.raw[ti]),
+            getGrayBytes(c.q[ti]),
+            getRgbBytes(c.treeMeta),
+            loadImg(c.raw[ti])
+          ]);
+          return { c, ti, rawB, qB, metaB, rawIm };
+        });
+        const items = await Promise.all(jobs);
+        if (token !== scToken) return;
+
+        items.forEach((it, idx) => {
+          const mc = miniCards[idx];
+          const held = scFrame >= it.c.frameCount;
+          mc.cnt.textContent = held ? `${it.c.frameCount}/${it.c.frameCount}` : `${it.ti + 1}/${it.c.frameCount}`;
+          mc.rCtx.drawImage(it.rawIm, 0, 0, mc.rCv.width, mc.rCv.height);
+          // Render mini readout directly on offscreen 480 canvas then scale cleanly
+          if (!mc.off) { mc.off = document.createElement("canvas"); mc.off.width = it.rawB.w; mc.off.height = it.rawB.h; mc.offCtx = mc.off.getContext("2d"); }
+          renderPixelStage(mc.offCtx, it.rawB.w, it.rawB.h, it.rawB.data, it.qB.data, it.metaB.data, scEncoding, it.ti);
+          mc.wCtx.drawImage(mc.off, 0, 0, mc.wCv.width, mc.wCv.height);
+        });
+
+        // Spotlight 3-panel stage for active case
+        const sp = items[scCaseIdx];
+        const W = sp.rawB.w, H = sp.rawB.h;
+        const rawCv = $("wvRawCv"), mainCv = $("wvMainCv"), zoomCv = $("wvZoomCv");
+        const rCtx = rawCv.getContext("2d"), mCtx = mainCv.getContext("2d"), zCtx = zoomCv.getContext("2d");
+
+        rCtx.drawImage(sp.rawIm, 0, 0, W, H);
+        renderPixelStage(mCtx, W, H, sp.rawB.data, sp.qB.data, sp.metaB.data, scEncoding, sp.ti);
+
+        const roi = customRoiByCase.get(sp.c.id) || sp.c.roiNorm;
+        const rx = roi[0] * W, ry = roi[1] * H, rw = roi[2] * W, rh = roi[3] * H;
+        for (const cx of [rCtx, mCtx]) {
+          cx.save();
+          cx.strokeStyle = "#f5be5b";
+          cx.lineWidth = 2.5;
+          cx.strokeRect(rx, ry, rw, rh);
+          cx.restore();
+        }
+        // 2x Zoom crop from main readout canvas (before box stroke or cleanly inside box)
+        zCtx.imageSmoothingEnabled = false;
+        zCtx.clearRect(0, 0, W, H);
+        zCtx.drawImage(mainCv, rx + 2, ry + 2, Math.max(16, rw - 4), Math.max(16, rh - 4), 0, 0, W, H);
+
+        $("wvCaseChip").textContent = `${sp.c.label} · ${sp.ti + 1}/${sp.c.frameCount}`;
+        $("wvTreeChip").textContent = T().wvTreeMean(sp.c.treeMeans[sp.ti].toFixed(3));
+      } else if (scTab === "clutter") {
+        const c = activeCase;
+        if (!c.clutter) return;
+        const ti = Math.min(scFrame, c.frameCount - 1);
+        const [rawIm, snrB, qB] = await Promise.all([
+          loadImg(c.raw[ti]),
+          getGrayBytes(c.clutter.snr[ti]),
+          getGrayBytes(c.q[ti])
+        ]);
+        if (token !== scToken) return;
+
+        const rCv = $("clRawCv"), sCv = $("clSnrCv"), aCv = $("clAnvifCv");
+        const rCx = rCv.getContext("2d"), sCx = sCv.getContext("2d"), aCx = aCv.getContext("2d");
+        rCx.drawImage(rawIm, 0, 0, rCv.width, rCv.height);
+        renderLutCanvas(sCx, snrB, LUT_BIOLUM);
+        renderLutCanvas(aCx, qB, LUT_BIOLUM);
+
+        const pr = c.clutter.proximal, ds = c.clutter.distal;
+        for (const cx of [rCx, sCx, aCx]) {
+          drawRoiMarker(cx, rCv.width, rCv.height, pr.xNorm, pr.yNorm, "#ff9b63", "P");
+          drawRoiMarker(cx, rCv.width, rCv.height, ds.xNorm, ds.yNorm, "#4ecaff", "D");
+        }
+
+        $("clSigmaChip").textContent = T().clSigma(c.clutter.sigma[ti]);
+        $("clClutterChip").textContent = T().clClutter(c.clutter.offTreePct[ti]);
+        $("clCleanChip").textContent = T().clClean;
+
+        const pLbl = lang === "zh" ? pr.label_zh : pr.label_en;
+        const dLbl = lang === "zh" ? ds.label_zh : ds.label_en;
+        $("clProxBadge").textContent = `● P ${pLbl}: Q=${pr.q[ti].toFixed(2)} (r=${pr.corr.toFixed(3)})`;
+        $("clDistBadge").textContent = `● D ${dLbl}: Q=${ds.q[ti].toFixed(2)} (r=${ds.corr.toFixed(3)})`;
+        $("clTreeBadge").textContent = `--- Tree mean: ${c.treeMeans[ti].toFixed(2)}`;
+
+        renderSvgCurves($("clSvg"), [
+          { values: c.treeMeans, color: "#7e93a8", width: "1.6", dash: "5,4", hideDots: true },
+          { values: pr.q, color: "#ff9b63", width: "2.8" },
+          { values: ds.q, color: "#4ecaff", width: "2.8" }
+        ], c.frameCount, ti, idx => { setScPlaying(false); renderShowcaseFrame(idx); });
+      } else if (scTab === "factor") {
+        const c = activeCase;
+        if (!c.factorization) return;
+        const f = c.factorization;
+        const ti = Math.min(scFrame, c.frameCount - 1);
+        const [rawIm, tB, sB, vB, qB] = await Promise.all([
+          loadImg(c.raw[ti]),
+          getGrayBytes(f.T[ti]),
+          getGrayBytes(f.S),
+          getGrayBytes(f.V[ti]),
+          getGrayBytes(f.Q[ti])
+        ]);
+        if (token !== scToken) return;
+
+        const rCv = $("fcRawCv");
+        const rCx = rCv.getContext("2d");
+        rCx.drawImage(rawIm, 0, 0, rCv.width, rCv.height);
+        renderLutCanvas($("fcTeachCv").getContext("2d"), tB, LUT_TEACHER);
+        renderLutCanvas($("fcSCv").getContext("2d"), sB, LUT_ANATOMY);
+        renderLutCanvas($("fcVCv").getContext("2d"), vB, LUT_VISIB);
+        renderLutCanvas($("fcQCv").getContext("2d"), qB, LUT_BIOLUM);
+
+        const activeRoi = fcDistalMode ? f.distal : f.proximal;
+        const roiCol = fcDistalMode ? "#4ecaff" : "#ff9b63";
+        const roiChar = fcDistalMode ? "D" : "P";
+        for (const id of ["fcRawCv", "fcTeachCv", "fcSCv", "fcQCv"]) {
+          const cv = $(id);
+          drawRoiMarker(cv.getContext("2d"), cv.width, cv.height, activeRoi.xNorm, activeRoi.yNorm, roiCol, roiChar);
+        }
+
+        $("fcTeachBadge").textContent = `${T().fcTeachBadge}: ${activeRoi.T_curve[ti].toFixed(2)}`;
+        $("fcAnvifBadge").textContent = `${T().fcAnvifBadge}: ${activeRoi.q_curve[ti].toFixed(2)}`;
+
+        renderSvgCurves($("fcSvg"), [
+          { values: activeRoi.T_curve, color: "#ff6e6b", width: "2.4", dash: "6,4" },
+          { values: activeRoi.q_curve, color: "#38e2d0", width: "3.0" }
+        ], c.frameCount, ti, idx => { setScPlaying(false); renderShowcaseFrame(idx); });
+      }
+    } catch {}
+    scheduleSc();
+  }
+
+  function scheduleSc() {
+    clearTimeout(scTimer);
+    if (scPlaying && scData && !document.hidden) {
+      const holdMs = scFrame === 7 ? 1250 : 520;
+      scTimer = setTimeout(() => renderShowcaseFrame(scFrame + 1), holdMs);
+    }
+  }
+
+  function setScPlaying(val) {
+    scPlaying = val;
+    $("scPlay").textContent = scPlaying ? T().playPause : T().playStart;
+    scheduleSc();
+  }
+
+  function switchScTab(nextTab) {
+    scTab = nextTab;
+    document.querySelectorAll("[data-sctab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.sctab === scTab)));
+    $("scPaneWave").hidden = scTab !== "wave";
+    $("scPaneClutter").hidden = scTab !== "clutter";
+    $("scPaneFactor").hidden = scTab !== "factor";
+    $("scRenderWrap").hidden = scTab !== "wave";
+    $("scResetRoi").hidden = scTab !== "wave";
+    populateScCaseSelect();
+    renderShowcaseFrame(scFrame);
+  }
+
+  // Interactive drag of 2x ROI box on wvRawCv
+  (() => {
+    const cv = $("wvRawCv");
+    let dragging = false;
+    function moveBox(e) {
+      const c = scActiveCase();
+      if (!c) return;
+      const box = cv.getBoundingClientRect();
+      const nx = (e.clientX - box.left) / box.width;
+      const ny = (e.clientY - box.top) / box.height;
+      const cur = customRoiByCase.get(c.id) || c.roiNorm;
+      const w = cur[2], h = cur[3];
+      const x0 = Math.max(0, Math.min(1 - w, nx - w / 2));
+      const y0 = Math.max(0, Math.min(1 - h, ny - h / 2));
+      customRoiByCase.set(c.id, [x0, y0, w, h]);
+      renderShowcaseFrame(scFrame);
+    }
+    cv.addEventListener("pointerdown", e => {
+      dragging = true;
+      cv.setPointerCapture(e.pointerId);
+      setScPlaying(false);
+      moveBox(e);
+    });
+    cv.addEventListener("pointermove", e => { if (dragging) moveBox(e); });
+    cv.addEventListener("pointerup", () => { dragging = false; });
+    cv.addEventListener("pointercancel", () => { dragging = false; });
+  })();
+
+  $("scResetRoi").onclick = () => {
+    const c = scActiveCase();
+    if (c) { customRoiByCase.delete(c.id); renderShowcaseFrame(scFrame); }
+  };
+  document.querySelectorAll("[data-sctab]").forEach(b => b.onclick = () => switchScTab(b.dataset.sctab));
+  $("scPlay").onclick = () => setScPlaying(!scPlaying);
+  $("scPrev").onclick = () => { setScPlaying(false); renderShowcaseFrame((scFrame + 7) % 8); };
+  $("scNext").onclick = () => { setScPlaying(false); renderShowcaseFrame(scFrame + 1); };
+  $("scRange").oninput = e => { setScPlaying(false); renderShowcaseFrame(Number(e.target.value)); };
+  $("scCaseSel").onchange = e => { scCaseIdx = Number(e.target.value); updateMiniSelection(); renderShowcaseFrame(scFrame); };
+  $("scRenderSel").onchange = e => { scEncoding = e.target.value; renderShowcaseFrame(scFrame); };
+  $("fcRoiToggle").onclick = () => {
+    fcDistalMode = !fcDistalMode;
+    $("fcRoiToggle").textContent = fcDistalMode ? T().fcRoiDist : T().fcRoiProx;
+    renderShowcaseFrame(scFrame);
+  };
+
+  async function initShowcase() {
+    try {
+      const res = await fetch("data/showcase/showcase.json");
+      if (!res.ok) return;
+      scData = await res.json();
+      const strip = $("waveMiniStrip");
+      strip.replaceChildren();
+      scData.cases.forEach((c, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mini-case";
+        const head = document.createElement("div");
+        head.className = "mini-head";
+        const st = document.createElement("strong");
+        st.textContent = c.label;
+        const cnt = document.createElement("span");
+        cnt.textContent = `1/${c.frameCount}`;
+        head.append(st, cnt);
+
+        const pair = document.createElement("div");
+        pair.className = "mini-pair";
+        const rCv = document.createElement("canvas"); rCv.width = 160; rCv.height = 160;
+        const wCv = document.createElement("canvas"); wCv.width = 160; wCv.height = 160;
+        pair.append(rCv, wCv);
+
+        const sub = document.createElement("div");
+        sub.className = "mini-sub";
+        sub.textContent = lang === "zh" ? c.view_zh : c.view_en;
+
+        btn.append(head, pair, sub);
+        btn.onclick = () => { scCaseIdx = idx; $("scCaseSel").value = String(idx); updateMiniSelection(); renderShowcaseFrame(scFrame); };
+        strip.append(btn);
+        miniCards.push({ btn, cnt, rCv, wCv, rCtx: rCv.getContext("2d"), wCtx: wCv.getContext("2d"), sub, c });
+      });
+      populateScCaseSelect();
+      updateMiniSelection();
+      await renderShowcaseFrame(0);
+    } catch {}
+  }
+
+  /* =========================================================================
+   * PART 2: NATIVE-RESOLUTION DUAL-SEQUENCE WORKBENCH
+   * ========================================================================= */
   let studies = [];
-  let mode = "curtain", swapped = false, playing = true;
+  let mode = "curtain-h", lut = "biolum", swapped = false, playing = true, loupeOn = false;
   let gain = 1, frame = 0, token = 0, ready = false, timer;
   const panels = [];
 
-  function decode(src) {
-    const img = new Image();
-    img.decoding = "async";
-    img.src = src;
-    return img.decode().then(() => img);
-  }
-
-  function applyLanguage() {
-    const t = T();
-    document.documentElement.lang = t.htmlLang;
-    document.title = t.title;
-    $("brandTag").textContent = t.brandTag;
-    $("nav").setAttribute("aria-label", t.navAria);
-    $("navMorph").textContent = t.navMorph;
-    $("navMorph").href = "morphology.html?lang=" + lang;
-    $("navResults").textContent = t.navResults;
-    document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-    $("heroTitle").innerHTML = t.heroTitle;
-    $("heroLead").textContent = t.heroLead;
-    $("heroProv").textContent = t.heroProv;
-    $("goalText").textContent = t.goalText;
-    $("pseudoLink").textContent = t.pseudoLink;
-    $("repoLink").textContent = t.repoLink;
-    $("transportSection").setAttribute("aria-label", t.transportAria);
-    $("prev").setAttribute("aria-label", t.prevAria);
-    $("next").setAttribute("aria-label", t.nextAria);
-    $("lblSpeed").textContent = t.lblSpeed;
-    $("lblMode").textContent = t.lblMode;
-    $("mode").options[0].textContent = t.modeCurtain;
-    $("mode").options[1].textContent = t.modeOriginal;
-    $("mode").options[2].textContent = t.modeScore;
-    $("lblGain").textContent = t.lblGain;
-    $("gain").options[0].textContent = t.gainRaw;
-    $("reset").textContent = t.reset;
-    $("swap").textContent = t.swap;
-    $("lblTimeline").textContent = t.lblTimeline;
-    $("lblTimelineSub").textContent = t.lblTimelineSub;
-    $("shortcutsHint").innerHTML = t.shortcutsHint;
-    if (ready) $("hint").textContent = t.speedHint;
-    $("explainerTitle").textContent = t.explainerTitle;
-    $("gainLegend").textContent = gain === 1 ? t.gainLegend1 : t.gainLegendN(gain);
-    $("explainerTail").textContent = t.explainerTail;
-    $("pair").setAttribute("aria-label", t.pairAria);
-    $("resultsTitle").textContent = t.resultsTitle;
-    $("resultsDesc").textContent = t.resultsDesc;
-    $("tableCaption").textContent = t.tableCaption;
-    $("thSeq").textContent = t.thSeq;
-    $("thRes").textContent = t.thRes;
-    $("thThr").textContent = t.thThr;
-    $("thDice").textContent = t.thDice;
-    $("note1Title").textContent = t.note1Title;
-    $("note1Body").textContent = t.note1Body;
-    $("note2Title").textContent = t.note2Title;
-    $("note2Body").textContent = t.note2Body;
-    $("note3Title").textContent = t.note3Title;
-    $("note3Body").textContent = t.note3Body;
-    $("footerLabel").textContent = t.footerLabel;
-    $("backTop").textContent = t.backTop;
-    $("play").textContent = playing ? t.playPause : t.playStart;
-    $("play").setAttribute("aria-label", playing ? t.playPauseAria : t.playStartAria);
-    panels.forEach(p => updatePanelText(p));
-    if (panels.length) updateMode();
-  }
-
-  function setLanguage(next) {
-    if (next !== "en" && next !== "zh") return;
-    lang = next;
-    try { localStorage.setItem("anvif.lang", lang); } catch {}
-    const url = new URL(location.href);
-    url.searchParams.set("lang", lang);
-    history.replaceState(null, "", url);
-    applyLanguage();
-  }
-
-  function updatePanelText(p) {
-    const t = T();
-    const s = studies[p.index];
-    const letter = p.slot === 0 ? "A" : "B";
-    p.select.setAttribute("aria-label", t.selectAria(letter));
-    p.find(".offline-tag").textContent = t.offlineTag;
-    p.find(".card-sub").textContent = t.cardSub;
-    p.find(".metric-label").textContent = t.metricLabel;
-    p.find(".full").textContent = document.fullscreenElement === p.stage ? t.fullExit : t.fullOpen;
-    p.find(".full").setAttribute("aria-label", t.fullAria);
-    p.find(".split-label").textContent = t.splitLabel;
-    p.find(".download").textContent = t.download;
-    p.find(".stats-label").textContent = t.statsLabel;
-    p.find(".spark").setAttribute("aria-label", t.sparkAria);
-    if (s) {
-      p.find(".seq-sub").textContent = t.seqSub(s.frames.length);
-      p.canvas.setAttribute("aria-label", t.canvasAria(s.label));
-      p.find(".dim").textContent = t.dimText(s.width, s.height, s.frames.length);
-      Array.from(p.find(".strip").children).forEach((b, k) => b.setAttribute("aria-label", t.thumbAria(s.label, k + 1)));
+  function findWavePaletteIdx(r, g, b) {
+    // Match pixel from morph/first.webp against MORPH_FIRST_RGB; return -1 if background
+    if (r < 24 && g < 32 && b < 38) return -1;
+    let best = 0, bestD = 1e9;
+    for (let k = 0; k < MORPH_FIRST_RGB.length; k++) {
+      const c = MORPH_FIRST_RGB[k];
+      const d = (r - c[0]) ** 2 + (g - c[1]) ** 2 + (b - c[2]) ** 2;
+      if (d < bestD) { bestD = d; best = k; }
     }
+    return bestD < 5200 ? best : -1;
+  }
+
+  async function buildWorkbenchScoreCanvas(study, frameIdx) {
+    const f = study.frames[frameIdx];
+    const scoreSrc = gain === 1 ? f.score : f.boosted[gain];
+    if (lut === "gray") return loadImg(scoreSrc);
+
+    const cacheKey = `${study.id}|${frameIdx}|${gain}|${lut}`;
+    if (imgPromiseCache.has(cacheKey)) return imgPromiseCache.get(cacheKey);
+
+    const job = (async () => {
+      const scoreB = await getGrayBytes(scoreSrc);
+      const { w, h, data } = scoreB;
+      const off = document.createElement("canvas");
+      off.width = w; off.height = h;
+      const cx = off.getContext("2d");
+      const img = cx.createImageData(w, h);
+      const out = img.data;
+
+      if (lut === "biolum" || lut === "rainbow") {
+        const ramp = lut === "biolum" ? LUT_BIOLUM : LUT_RAINBOW;
+        for (let i = 0; i < data.length; i++) {
+          const i4 = i * 4, v = data[i];
+          if (v === 0) {
+            out[i4] = 6; out[i4 + 1] = 10; out[i4 + 2] = 16; out[i4 + 3] = 255;
+          } else {
+            const c3 = v * 3;
+            out[i4] = ramp[c3]; out[i4 + 1] = ramp[c3 + 1]; out[i4 + 2] = ramp[c3 + 2]; out[i4 + 3] = 255;
+          }
+        }
+      } else if (lut === "overlay") {
+        const rawB = await getGrayBytes(f.raw);
+        const rd = rawB.data;
+        for (let i = 0; i < data.length; i++) {
+          const i4 = i * 4, v = data[i] / 255, r0 = rd[i];
+          const base = Math.round(52 + 0.62 * r0);
+          if (v <= 0.005) {
+            out[i4] = base; out[i4 + 1] = base; out[i4 + 2] = base; out[i4 + 3] = 255;
+          } else {
+            const a = Math.min(0.92, 0.22 + 0.78 * Math.pow(v, 0.72));
+            out[i4]     = Math.round(base * (1 - a) + 46 * a);
+            out[i4 + 1] = Math.round(base * (1 - a) + 228 * a);
+            out[i4 + 2] = Math.round(base * (1 - a) + 208 * a);
+            out[i4 + 3] = 255;
+          }
+        }
+      } else if (lut === "wavefront") {
+        const firstSrc = `data/cases/${study.id}/morph/first.webp`;
+        const firstRgb = await getRgbBytes(firstSrc);
+        const fd = firstRgb.data;
+        for (let i = 0; i < data.length; i++) {
+          const i4 = i * 4, v = data[i] / 255;
+          if (v <= 0.004) {
+            out[i4] = 6; out[i4 + 1] = 10; out[i4 + 2] = 16; out[i4 + 3] = 255;
+          } else {
+            const k = findWavePaletteIdx(fd[i4], fd[i4 + 1], fd[i4 + 2]);
+            const col = k >= 0 ? WAVE_RGB[k] : [92, 134, 168];
+            const lum = Math.min(1, 0.22 + 0.85 * Math.pow(v, 0.68));
+            out[i4]     = Math.round(6 * (1 - lum) + col[0] * lum);
+            out[i4 + 1] = Math.round(10 * (1 - lum) + col[1] * lum);
+            out[i4 + 2] = Math.round(16 * (1 - lum) + col[2] * lum);
+            out[i4 + 3] = 255;
+          }
+        }
+      }
+      cx.putImageData(img, 0, 0);
+      return off;
+    })();
+
+    imgPromiseCache.set(cacheKey, job);
+    return job;
   }
 
   function makePanel(slot) {
     const el = $("pane").content.firstElementChild.cloneNode(true);
     $("pair").append(el);
     const find = selector => el.querySelector(selector);
-    const canvas = find("canvas"), stage = find(".stage"), select = find(".choose");
+    const canvas = find("canvas.main-cv"), loupe = find("canvas.loupe-cv"), stage = find(".stage"), select = find(".choose");
     const p = {
-      slot, el, find, select, canvas, stage,
+      slot, el, find, select, canvas, loupe,
+      loupeCtx: loupe.getContext("2d"),
+      stage,
       ctx: canvas.getContext("2d", { alpha: false }),
-      index: slot, split: 0.5, rawCache: new Map(), scoreCache: new Map(), image: null
+      index: slot, split: 0.5, image: null
     };
     for (const [i, s] of studies.entries()) select.add(new Option(s.label, i));
     select.addEventListener("change", () => {
@@ -573,20 +1881,60 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify
       configure(p, next);
       showFrame(frame);
     });
+
     function follow(e) {
-      if (mode !== "curtain" || !e.isPrimary || e.target.closest("button")) return;
+      if (!mode.startsWith("curtain") || !e.isPrimary || e.target.closest("button")) return;
       const box = canvas.getBoundingClientRect();
-      const y = e.clientY - box.top;
-      setSplit(p, y <= 1 ? 0 : y >= box.height - 1 ? 1 : y / box.height);
+      if (mode === "curtain-h") {
+        const y = e.clientY - box.top;
+        setSplit(p, y <= 1 ? 0 : y >= box.height - 1 ? 1 : y / box.height);
+      } else {
+        const x = e.clientX - box.left;
+        setSplit(p, x <= 1 ? 0 : x >= box.width - 1 ? 1 : x / box.width);
+      }
     }
+
+    function updateLoupe(e) {
+      if (!loupeOn || !p.image) { loupe.hidden = true; return; }
+      const box = canvas.getBoundingClientRect();
+      const rx = (e.clientX - box.left) / box.width;
+      const ry = (e.clientY - box.top) / box.height;
+      if (rx < 0 || rx > 1 || ry < 0 || ry > 1) { loupe.hidden = true; return; }
+      loupe.hidden = false;
+      const sBox = stage.getBoundingClientRect();
+      const lx = Math.max(6, Math.min(sBox.width - 174, e.clientX - sBox.left - 84));
+      const ly = Math.max(6, Math.min(sBox.height - 174, e.clientY - sBox.top - 84));
+      loupe.style.left = lx + "px";
+      loupe.style.top = ly + "px";
+
+      const zoom = 2.5;
+      const sw = canvas.width / (zoom * (box.width / 168));
+      const sh = canvas.height / (zoom * (box.height / 168));
+      const sx = rx * canvas.width - sw / 2;
+      const sy = ry * canvas.height - sh / 2;
+      p.loupeCtx.fillStyle = "#040609";
+      p.loupeCtx.fillRect(0, 0, 168, 168);
+      p.loupeCtx.imageSmoothingEnabled = false;
+      p.loupeCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, 168, 168);
+      // Crosshair
+      p.loupeCtx.strokeStyle = "rgba(245,190,91,0.55)";
+      p.loupeCtx.lineWidth = 1;
+      p.loupeCtx.beginPath();
+      p.loupeCtx.moveTo(84, 0); p.loupeCtx.lineTo(84, 168);
+      p.loupeCtx.moveTo(0, 84); p.loupeCtx.lineTo(168, 84);
+      p.loupeCtx.stroke();
+    }
+
     stage.addEventListener("pointerdown", e => {
-      if (mode !== "curtain" || !e.isPrimary || e.target.closest("button")) return;
+      if (!mode.startsWith("curtain") || !e.isPrimary || e.target.closest("button")) return;
       if (e.pointerType !== "mouse") stage.setPointerCapture(e.pointerId);
       follow(e);
     });
     stage.addEventListener("pointermove", e => {
       if (e.pointerType !== "touch" || stage.hasPointerCapture(e.pointerId)) follow(e);
+      if (e.pointerType === "mouse") updateLoupe(e);
     });
+    stage.addEventListener("pointerleave", () => { loupe.hidden = true; });
     find(".position input").addEventListener("input", e => setSplit(p, Number(e.target.value) / 100));
     find(".full").addEventListener("click", async () => {
       try {
@@ -594,6 +1942,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify
         else await stage.requestFullscreen();
       } catch { $("hint").textContent = T().fullscreenError; }
     });
+
     const dlBtn = find(".download");
     dlBtn.addEventListener("click", async () => {
       if (!ready) return;
@@ -606,15 +1955,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify
         if (!res.ok) throw new Error(res.status);
         const blobUrl = URL.createObjectURL(await res.blob());
         const a = document.createElement("a");
-        a.href = blobUrl;
-        a.download = fname;
-        a.click();
+        a.href = blobUrl; a.download = fname; a.click();
         setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
       } catch {
         const a = document.createElement("a");
-        a.href = f.score16;
-        a.download = fname;
-        a.click();
+        a.href = f.score16; a.download = fname; a.click();
       } finally {
         dlBtn.disabled = false;
         dlBtn.textContent = T().download;
@@ -626,10 +1971,10 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify
   function configure(p, index) {
     const s = studies[index];
     p.index = index; p.select.value = index;
-    p.rawCache.clear(); p.scoreCache.clear(); p.image = null;
+    p.image = null;
     p.canvas.width = s.width; p.canvas.height = s.height;
     p.canvas.style.setProperty("--ratio", s.width / s.height);
-    p.find(".metric strong").textContent = (s.dice * 100).toFixed(2) + "%";
+    p.find(".dice-badge strong").textContent = (s.dice * 100).toFixed(2) + "%";
     p.find(".strip").replaceChildren(...s.frames.map((f, i) => {
       const b = document.createElement("button"), img = new Image(), label = document.createElement("small");
       img.src = f.thumb; img.alt = ""; img.loading = "lazy";
@@ -639,8 +1984,22 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify
       return b;
     }));
     p.points = s.frames.map((f, i) => [3 + 84 * i / (s.frames.length - 1), 21 - 17 * f.treeMean]);
-    p.find(".spark").innerHTML = '<polyline fill="none" stroke="#728b9b" stroke-width="1.8" points="' + p.points.map(pt => pt.join(",")).join(" ") + '"/><circle r="3" fill="#415c70"/>';
+    p.find(".spark").innerHTML = '<polyline fill="none" stroke="#38e2d0" stroke-width="1.8" points="' + p.points.map(pt => pt.join(",")).join(" ") + '"/><circle r="3.2" fill="#f5be5b"/>';
     updatePanelText(p);
+  }
+
+  function updatePanelText(p) {
+    const t = T();
+    const s = studies[p.index];
+    p.find(".metric-label").textContent = t.metricLabel;
+    p.find(".full").textContent = document.fullscreenElement === p.stage ? t.fullExit : t.fullOpen;
+    p.find(".split-label").textContent = t.splitLabel;
+    p.find(".download").textContent = t.download;
+    p.find(".stats-label").textContent = t.statsLabel;
+    if (s) {
+      p.find(".seq-sub").textContent = t.seqSub(s.frames.length);
+      p.find(".dim").textContent = t.dimText(s.width, s.height, s.frames.length);
+    }
   }
 
   function setSplit(p, value) {
@@ -654,24 +2013,37 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify
     const [raw, score] = p.image, w = p.canvas.width, h = p.canvas.height;
     p.ctx.imageSmoothingEnabled = false;
     p.ctx.drawImage(mode === "score" ? score : raw, 0, 0);
-    if (mode !== "curtain") return;
-    const boundary = Math.round(h * p.split), top = swapped ? boundary : 0;
-    const size = swapped ? h - boundary : boundary;
-    if (size) p.ctx.drawImage(score, 0, top, w, size, 0, top, w, size);
+    if (mode === "curtain-h") {
+      const boundary = Math.round(h * p.split), top = swapped ? boundary : 0;
+      const size = swapped ? h - boundary : boundary;
+      if (size > 0) p.ctx.drawImage(score, 0, top, w, size, 0, top, w, size);
+      p.ctx.fillStyle = "#38e2d0";
+      p.ctx.fillRect(0, boundary - 1, w, 2);
+    } else if (mode === "curtain-v") {
+      const boundary = Math.round(w * p.split), left = swapped ? boundary : 0;
+      const size = swapped ? w - boundary : boundary;
+      if (size > 0) p.ctx.drawImage(score, left, 0, size, h, left, 0, size, h);
+      p.ctx.fillStyle = "#38e2d0";
+      p.ctx.fillRect(boundary - 1, 0, 2, h);
+    }
   }
 
   function updateMode() {
     const t = T();
     $("mode").value = mode;
+    const isCurtain = mode.startsWith("curtain");
     $("gain").disabled = mode === "original";
-    $("reset").hidden = mode !== "curtain";
-    $("swap").hidden = mode !== "curtain";
+    $("lut").disabled = mode === "original";
+    $("reset").hidden = !isCurtain;
+    $("swap").hidden = !isCurtain;
     for (const p of panels) {
       p.stage.dataset.mode = mode;
-      p.find(".position").hidden = mode !== "curtain";
-      p.find(".tag").textContent = mode === "curtain"
-        ? (swapped ? t.tagCurtainSwapped : t.tagCurtainNormal)
-        : mode === "score" ? t.tagScore : t.tagRaw;
+      p.find(".position").hidden = !isCurtain;
+      p.find(".tag").textContent = mode === "curtain-h"
+        ? (swapped ? t.tagCHSwap : t.tagCHNormal)
+        : mode === "curtain-v"
+          ? (swapped ? t.tagCVSwap : t.tagCVNormal)
+          : mode === "score" ? t.tagScore : t.tagRaw;
       draw(p);
     }
   }
@@ -690,26 +2062,18 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify
     playing = value;
     $("play").textContent = playing ? t.playPause : t.playStart;
     $("play").setAttribute("aria-pressed", String(playing));
-    $("play").setAttribute("aria-label", playing ? t.playPauseAria : t.playStartAria);
     schedule();
   }
 
   function seek(i) { setPlaying(false); showFrame(i); }
 
   function loadPanelFrame(p, i) {
-    const f = studies[p.index].frames[i];
-    if (!p.rawCache.has(i)) p.rawCache.set(i, decode(f.raw));
-    if (!p.scoreCache.has(i)) p.scoreCache.set(i, decode(gain === 1 ? f.score : f.boosted[gain]));
-    return Promise.all([p.rawCache.get(i), p.scoreCache.get(i)]);
-  }
-
-  function prefetchFrame(i) {
-    for (const p of panels) {
-      if (i < studies[p.index].frames.length) loadPanelFrame(p, i).catch(() => {});
-    }
+    const s = studies[p.index], f = s.frames[i];
+    return Promise.all([loadImg(f.raw), buildWorkbenchScoreCanvas(s, i)]);
   }
 
   async function showFrame(i) {
+    if (!panels.length) return;
     const request = ++token;
     clearTimeout(timer);
     ready = false;
@@ -722,12 +2086,9 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify
         draw(p);
         const s = studies[p.index], point = p.points[i];
         p.find(".frame-badge").textContent = digits(i + 1) + " / " + digits(count());
-        p.canvas.dataset.frame = i;
-        p.canvas.dataset.case = s.id;
         p.find(".area").textContent = s.frames[i].treeMean.toFixed(3);
         const dot = p.find(".spark circle");
-        dot.setAttribute("cx", point[0]);
-        dot.setAttribute("cy", point[1]);
+        dot.setAttribute("cx", point[0]); dot.setAttribute("cy", point[1]);
         Array.from(p.find(".strip").children).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
       });
       $("frameRange").max = count() - 1;
@@ -736,7 +2097,8 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify
       $("hint").classList.remove("error");
       $("hint").textContent = T().speedHint;
       ready = true;
-      prefetchFrame((i + 1) % count());
+      const nxt = (i + 1) % count();
+      panels.forEach(p => loadPanelFrame(p, nxt).catch(() => {}));
       schedule();
     } catch {
       if (request === token) {
@@ -747,14 +2109,104 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify
     }
   }
 
+  /* ---------- Language Sync Across Entire Page ---------- */
+  function applyLanguage() {
+    const t = T();
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.title;
+    document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+
+    const textIds = [
+      "brandTag", "navShowcase", "navWorkbench", "navPaper", "navMorph",
+      "heroEyebrow", "heroTitle", "ctaShowcase", "ctaWorkbench", "ctaMorph", "ctaPseudo", "ctaRepo",
+      "kpi1Title", "kpi1Desc", "kpi2Title", "kpi2Desc", "kpi3Title", "kpi3Desc", "kpi4Title", "kpi4Desc",
+      "scEyebrow", "scHeading", "scSub", "tabLblWave", "tabLblClutter", "tabLblFactor",
+      "scCaseLbl", "scRenderLbl", "scResetRoi",
+      "wvCol1Title", "wvCol1Sub", "wvDragHint", "wvCol2Title", "wvCol2Sub", "wvCol3Title", "wvCol3Sub", "wvZoomChip",
+      "wvLegTitle", "wvLegNote",
+      "clCol1Title", "clCol1Sub", "clCol2Title", "clCol2Sub", "clCol3Title", "clCol3Sub", "clChartTitle",
+      "fc1Title", "fc2Title", "fc2Sub", "fc3Title", "fc3Sub", "fc4Title", "fc5Title", "fcChartTitle",
+      "wbEyebrow", "wbHeading", "wbSub", "lblLut", "lblMode", "lblGain", "lblSpeed",
+      "loupeBtn", "reset", "swap", "lblTimeline", "lblTimelineSub", "shortcutsHint",
+      "mthEyebrow", "mthTitle", "mthSub", "resEyebrow", "resTitle", "resSub",
+      "bThMethod", "bThTrack", "bThDias", "bThDsca", "bThTrunk", "bThTime", "benchNote",
+      "mbTitle", "mbDesc", "mbTag1", "mbTag2", "mbTag3", "mbBtn",
+      "curEyebrow", "resultsTitle", "resultsDesc", "thSeq", "thRes", "thThr", "thDice",
+      "note1Title", "note1Body", "note2Title", "note2Body", "note3Title", "note3Body",
+      "footerLabel", "footMorph", "backTop"
+    ];
+    for (const id of textIds) if ($(id) && t[id]) $(id).textContent = t[id];
+
+    $("heroLead").innerHTML = t.heroLead;
+    $("fig1Cap").innerHTML = t.fig1Cap;
+    $("fig2Cap").innerHTML = t.fig2Cap;
+    $("fig3Cap").innerHTML = t.fig3Cap;
+    $("copyBibBtn").textContent = t.copyBib;
+
+    const morphHref = "morphology.html?lang=" + lang;
+    $("navMorph").href = morphHref;
+    $("ctaMorph").href = morphHref;
+    $("mbBtn").href = morphHref;
+    $("footMorph").href = morphHref;
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.dataset.i18n;
+      if (t[k]) el.textContent = t[k];
+    });
+
+    // Select option labels
+    const rSel = $("scRenderSel");
+    rSel.options[0].textContent = t.encWave;
+    rSel.options[1].textContent = t.encOverlay;
+    rSel.options[2].textContent = t.encRainbow;
+    rSel.options[3].textContent = t.encPeak;
+
+    const lSel = $("lut");
+    lSel.options[0].textContent = t.lutBiolum;
+    lSel.options[1].textContent = t.lutWave;
+    lSel.options[2].textContent = t.lutOverlay;
+    lSel.options[3].textContent = t.lutRainbow;
+    lSel.options[4].textContent = t.lutGray;
+
+    const mSel = $("mode");
+    mSel.options[0].textContent = t.modeCurtainH;
+    mSel.options[1].textContent = t.modeCurtainV;
+    mSel.options[2].textContent = t.modeScore;
+    mSel.options[3].textContent = t.modeOrig;
+
+    $("gain").options[0].textContent = t.gainRaw;
+    $("fcRoiToggle").textContent = fcDistalMode ? t.fcRoiDist : t.fcRoiProx;
+    $("scPlay").textContent = scPlaying ? t.playPause : t.playStart;
+    $("play").textContent = playing ? t.playPause : t.playStart;
+    if (ready) $("hint").textContent = t.speedHint;
+
+    populateScCaseSelect();
+    updateMiniSelection();
+    if (scData) renderShowcaseFrame(scFrame);
+    panels.forEach(p => updatePanelText(p));
+    if (panels.length) updateMode();
+  }
+
+  function setLanguage(next) {
+    if (next !== "en" && next !== "zh") return;
+    lang = next;
+    try { localStorage.setItem("anvif.lang", lang); } catch {}
+    const url = new URL(location.href);
+    url.searchParams.set("lang", lang);
+    history.replaceState(null, "", url);
+    applyLanguage();
+  }
+
+  /* ---------- Event Wiring ---------- */
   document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => setLanguage(b.dataset.lang)));
   document.addEventListener("fullscreenchange", () => panels.forEach(p => updatePanelText(p)));
+  $("lut").onchange = e => { lut = e.target.value; showFrame(frame); };
   $("mode").onchange = e => { mode = e.target.value; updateMode(); };
-  $("gain").onchange = e => {
-    gain = Number(e.target.value);
-    for (const p of panels) p.scoreCache.clear();
-    $("gainLegend").textContent = gain === 1 ? T().gainLegend1 : T().gainLegendN(gain);
-    showFrame(frame);
+  $("gain").onchange = e => { gain = Number(e.target.value); showFrame(frame); };
+  $("loupeBtn").onclick = () => {
+    loupeOn = !loupeOn;
+    $("loupeBtn").setAttribute("aria-pressed", String(loupeOn));
+    if (!loupeOn) panels.forEach(p => { p.loupe.hidden = true; });
   };
   $("reset").onclick = () => panels.forEach(p => setSplit(p, 0.5));
   $("swap").onclick = () => { swapped = !swapped; updateMode(); };
@@ -763,18 +2215,37 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify
   $("speed").onchange = schedule;
   $("play").onclick = () => setPlaying(!playing);
   $("frameRange").oninput = e => seek(Number(e.target.value));
-  document.addEventListener("visibilitychange", schedule);
+  document.addEventListener("visibilitychange", () => { schedule(); scheduleSc(); });
+
   document.addEventListener("keydown", e => {
+    if (!$("lightbox").hidden && e.key === "Escape") { $("lightbox").hidden = true; return; }
     if (!studies.length || e.altKey || e.ctrlKey || e.metaKey || e.target.matches("input,select,textarea")) return;
     if (e.code === "Space" && !e.target.closest("button,a,summary")) { e.preventDefault(); if (!e.repeat) setPlaying(!playing); }
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); seek((frame + count() + (e.key === "ArrowLeft" ? -1 : 1)) % count()); }
-    if (/^[1-3]$/.test(e.key)) { mode = modes[Number(e.key) - 1]; updateMode(); }
-    const p = panels.find(p => p.canvas === e.target);
-    if (p && mode === "curtain" && ["ArrowUp", "ArrowDown"].includes(e.key)) { e.preventDefault(); setSplit(p, p.split + (e.key === "ArrowDown" ? .02 : -.02)); }
+    if (e.key === "l" || e.key === "L") $("loupeBtn").click();
   });
 
-  async function init() {
-    applyLanguage();
+  // Lightbox for manuscript figures
+  document.querySelectorAll("[data-zoom]").forEach(im => {
+    im.addEventListener("click", () => {
+      $("lightboxImg").src = im.src;
+      $("lightboxImg").alt = im.alt;
+      $("lightbox").hidden = false;
+    });
+  });
+  $("lightbox").addEventListener("click", () => { $("lightbox").hidden = true; });
+  $("lightboxClose").addEventListener("click", e => { e.stopPropagation(); $("lightbox").hidden = true; });
+
+  // Copy BibTeX
+  $("copyBibBtn").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("bibPre").textContent);
+      $("copyBibBtn").textContent = T().copiedBib;
+      setTimeout(() => { $("copyBibBtn").textContent = T().copyBib; }, 1800);
+    } catch {}
+  });
+
+  async function initWorkbench() {
     $("hint").textContent = T().loadingHint;
     try {
       const res = await fetch("data/studies.json");
@@ -799,7 +2270,9 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;display:flex;justify
     }
   }
 
-  init();
+  applyLanguage();
+  initShowcase();
+  initWorkbench();
 })();
 </script>
 </body>
